@@ -5,6 +5,27 @@ interface SafeImageProps extends React.ImgHTMLAttributes<HTMLImageElement> {
   fallbackTitle?: string;
 }
 
+/**
+ * Resolves local `/assets/...` paths cleanly across root domains (Hostinger)
+ * and subpath deployments (GitHub Pages `https://<user>.github.io/<repo>/`).
+ */
+export function resolveAssetSrc(src?: string): string | undefined {
+  if (!src) return src;
+  if (
+    src.startsWith('http://') ||
+    src.startsWith('https://') ||
+    src.startsWith('data:') ||
+    src.startsWith('blob:')
+  ) {
+    return src;
+  }
+  const base = import.meta.env.BASE_URL || './';
+  if (src.startsWith('/')) {
+    return `${base.replace(/\/$/, '')}/${src.slice(1)}`;
+  }
+  return src;
+}
+
 export const SafeImage: React.FC<SafeImageProps> = ({
   src,
   alt,
@@ -13,8 +34,9 @@ export const SafeImage: React.FC<SafeImageProps> = ({
   ...rest
 }) => {
   const [hasError, setHasError] = useState(false);
+  const resolvedSrc = resolveAssetSrc(src);
 
-  if (!src || hasError) {
+  if (!resolvedSrc || hasError) {
     return (
       <div
         className={`flex flex-col items-center justify-center bg-gradient-to-br from-[#093c23] via-[#0e4f2f] to-[#052616] text-emerald-100 p-4 text-center ${className}`}
@@ -31,7 +53,7 @@ export const SafeImage: React.FC<SafeImageProps> = ({
 
   return (
     <img
-      src={src}
+      src={resolvedSrc}
       alt={alt}
       referrerPolicy="no-referrer"
       onError={() => setHasError(true)}
