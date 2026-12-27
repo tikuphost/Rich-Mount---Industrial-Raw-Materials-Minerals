@@ -1,0 +1,7 @@
+{
+  "name": "Rich-Mount - Industrial Raw Materials & Minerals",
+  "description": "Global supply and export of industrial minerals, iron ore, quartz, manganese ore, mill scale, limestone, biomass fuel, and metals by Rich-Mount Metallic & Allied Exporters.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
+

@@ -1,0 +1,73 @@
+# =====================================================================
+# RICHMOUNT MINERALS - Hostinger Apache Production Configuration
+# Production Domain: https://minerals.richexim.com/
+# =====================================================================
+
+# 1. Disable Directory Browsing
+Options -Indexes
+
+# 2. Character Encoding
+AddDefaultCharset UTF-8
+
+# 3. Explicit MIME Types (Prevents "Failed to load module script" errors on Hostinger)
+<IfModule mod_mime.c>
+    AddType application/javascript .js .mjs
+    AddType text/javascript        .js .mjs
+    AddType text/css               .css
+    AddType application/json       .json
+    AddType image/svg+xml          .svg .svgz
+    AddType image/webp             .webp
+    AddType image/avif             .avif
+    AddType font/woff2             .woff2
+    AddType font/woff              .woff
+    AddType font/ttf               .ttf
+    AddType image/x-icon           .ico
+</IfModule>
+
+# 4. Security Headers
+<IfModule mod_headers.c>
+    Header set X-Content-Type-Options "nosniff"
+    Header set X-Frame-Options "SAMEORIGIN"
+    Header set X-XSS-Protection "1; mode=block"
+    Header set Referrer-Policy "strict-origin-when-cross-origin"
+    
+    # Cache Control for fingerprinted Vite static assets
+    <FilesMatch "\.(js|mjs|css|woff2|woff|ttf|png|jpg|jpeg|gif|webp|svg|ico)$">
+        Header set Cache-Control "public, max-age=31536000, immutable"
+    </FilesMatch>
+
+    # Never cache dynamic HTML or API responses
+    <FilesMatch "\.(html|php)$">
+        Header set Cache-Control "no-store, no-cache, must-revalidate, max-age=0"
+    </FilesMatch>
+</IfModule>
+
+# 5. Protect Sensitive Files & Directories
+<FilesMatch "^(\.env|\.git|database\.sql|\.lock|package\.json|tsconfig\.json|vite\.config\.ts|composer\.json)">
+    Require all denied
+</FilesMatch>
+
+# 6. Rewrite Engine: HTTPS & SPA Routing
+<IfModule mod_rewrite.c>
+    RewriteEngine On
+    RewriteBase /
+
+    # Enforce HTTPS on production domain (Hostinger SSL certificate)
+    RewriteCond %{HTTPS} !=on
+    RewriteCond %{HTTP_HOST} ^minerals\.richexim\.com$ [NC]
+    RewriteRule ^(.*)$ https://minerals.richexim.com/$1 [R=301,L]
+
+    # Allow direct access to PHP API endpoints
+    RewriteRule ^api/.*$ - [L]
+
+    # Allow direct access to Web Installer
+    RewriteRule ^install\.php$ - [L]
+
+    # Allow direct access to real existing files, directories, and symlinks
+    RewriteCond %{REQUEST_FILENAME} -f [OR]
+    RewriteCond %{REQUEST_FILENAME} -d
+    RewriteRule ^ - [L]
+
+    # SPA Fallback: Route all other requests to index.html
+    RewriteRule ^ index.html [L]
+</IfModule>

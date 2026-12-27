@@ -1,0 +1,26 @@
+# =====================================================================
+# RICHMOUNT MINERALS - Uploads Directory Apache Security Policy
+# Prevent PHP and script execution inside uploads folder
+# =====================================================================
+
+# Disable script execution engines
+<IfModule mod_php.c>
+    php_flag engine off
+</IfModule>
+<IfModule mod_php7.c>
+    php_flag engine off
+</IfModule>
+<IfModule mod_php8.c>
+    php_flag engine off
+</IfModule>
+
+# Force default static file handler for all files
+SetHandler default-handler
+
+# Deny access to any script or executable file types
+<FilesMatch "\.(php|phtml|php3|php4|php5|php7|php8|phar|sh|bash|pl|py|cgi|exe|htaccess)$">
+    Require all denied
+</FilesMatch>
+
+# Prevent directory listing
+Options -Indexes -ExecCGI

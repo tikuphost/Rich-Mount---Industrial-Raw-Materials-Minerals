@@ -1,0 +1,7 @@
+# Protect sensitive configuration and lock files from direct browser downloads
+<FilesMatch "^(db_config\.php|installed\.lock)$">
+    Require all denied
+</FilesMatch>
+
+# Prevent directory browsing
+Options -Indexes
