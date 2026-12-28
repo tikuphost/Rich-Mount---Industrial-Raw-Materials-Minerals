@@ -2,7 +2,7 @@
 /**
  * RICHMOUNT MINERALS - Content & CMS API
  * Production Domain: https://minerals.richexim.com/
- * PHP 8.1+ Products, Blogs, Logo & Settings Management
+ * PHP 8.1+ Complete MySQL Management for Settings, Logo, Sections, Social Links, Products, Blogs & Media
  */
 
 declare(strict_types=1);
@@ -15,8 +15,69 @@ $action = $_GET['action'] ?? '';
 
 $pdo = requireDB();
 
+/**
+ * Ensure newer CMS tables & columns exist safely on upgraded Hostinger databases
+ */
+function ensureExtendedSchema(PDO $pdo): void {
+    static $checked = false;
+    if ($checked) return;
+    $checked = true;
+
+    try {
+        $pdo->exec("
+            CREATE TABLE IF NOT EXISTS `social_links` (
+              `id` VARCHAR(100) NOT NULL,
+              `platform` VARCHAR(50) NOT NULL DEFAULT 'linkedin',
+              `label` VARCHAR(100) NOT NULL,
+              `url` TEXT NOT NULL,
+              `is_enabled` TINYINT(1) NOT NULL DEFAULT 1,
+              `sort_order` INT NOT NULL DEFAULT 0,
+              `updated_at` TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+              PRIMARY KEY (`id`),
+              INDEX `idx_social_sort` (`sort_order`)
+            ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci
+        ");
+
+        $pdo->exec("
+            CREATE TABLE IF NOT EXISTS `site_sections` (
+              `section_key` VARCHAR(64) NOT NULL,
+              `section_name` VARCHAR(120) NOT NULL,
+              `is_enabled` TINYINT(1) NOT NULL DEFAULT 1,
+              `content_json` LONGTEXT NOT NULL,
+              `sort_order` INT NOT NULL DEFAULT 0,
+              `updated_at` TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+              PRIMARY KEY (`section_key`),
+              INDEX `idx_section_sort` (`sort_order`)
+            ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci
+        ");
+
+        $pdo->exec("
+            CREATE TABLE IF NOT EXISTS `media_assets` (
+              `id` VARCHAR(100) NOT NULL,
+              `title` VARCHAR(150) NOT NULL,
+              `url` TEXT NOT NULL,
+              `category` VARCHAR(80) NOT NULL DEFAULT 'Uploads',
+              `mime_type` VARCHAR(80) NULL,
+              `file_size` INT UNSIGNED NULL,
+              `created_at` TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
+              PRIMARY KEY (`id`)
+            ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci
+        ");
+
+        // Ensure products.is_enabled exists on older installations
+        $colCheck = $pdo->query("SHOW COLUMNS FROM `products` LIKE 'is_enabled'");
+        if ($colCheck && $colCheck->rowCount() === 0) {
+            $pdo->exec("ALTER TABLE `products` ADD COLUMN `is_enabled` TINYINT(1) NOT NULL DEFAULT 1 AFTER `is_featured`");
+        }
+    } catch (Throwable $e) {
+        error_log('Extended schema check warning: ' . $e->getMessage());
+    }
+}
+
+ensureExtendedSchema($pdo);
+
 // ---------------------------------------------------------------------
-// 1. PUBLIC GET: Load website content (Settings, Logo, Products, Blogs)
+// 1. PUBLIC GET: Load all website content from MySQL
 // ---------------------------------------------------------------------
 if ($method === 'GET' && empty($action)) {
     try {
@@ -28,7 +89,6 @@ if ($method === 'GET' && empty($action)) {
         $stmtLogo = $pdo->query('SELECT * FROM logo_config WHERE id = 1 LIMIT 1');
         $rawLogo = $stmtLogo->fetch() ?: [];
 
-        // Assemble CompanyInfo structure matching TypeScript interface
         $companyInfo = [
             'name'             => $rawSettings['company_name'] ?? 'RICH-MOUNT METALLIC & ALLIED EXPORTERS PRIVATE LIMITED',
             'shortName'        => $rawSettings['short_name'] ?? 'Rich-Mount Metallic & Allied',
@@ -82,17 +142,16 @@ if ($method === 'GET' && empty($action)) {
                 'suppliedItems'  => json_decode($p['supplied_items'] ?: '[]', true),
                 'specs'          => json_decode($p['specs'] ?: '[]', true),
                 'applications'   => json_decode($p['applications'] ?: '[]', true),
-                'isFeatured'     => (bool)$p['is_featured']
+                'isFeatured'     => (bool)$p['is_featured'],
+                'isEnabled'      => isset($p['is_enabled']) ? (bool)$p['is_enabled'] : true
             ];
         }
 
-        // Fetch Blog Posts (Only published for public, all if admin logged in)
+        // Fetch Blog Posts
         $isAdmin = !empty($_SESSION['admin_id']);
-        if ($isAdmin) {
-            $stmtBlogs = $pdo->query('SELECT * FROM blog_posts ORDER BY created_at DESC');
-        } else {
-            $stmtBlogs = $pdo->query('SELECT * FROM blog_posts WHERE is_published = 1 ORDER BY created_at DESC');
-        }
+        $stmtBlogs = $isAdmin
+            ? $pdo->query('SELECT * FROM blog_posts ORDER BY created_at DESC')
+            : $pdo->query('SELECT * FROM blog_posts WHERE is_published = 1 ORDER BY created_at DESC');
         $rawBlogs = $stmtBlogs->fetchAll();
         $blogPosts = [];
 
@@ -114,10 +173,45 @@ if ($method === 'GET' && empty($action)) {
             ];
         }
 
+        // Fetch Social Links
+        $stmtSocial = $pdo->query('SELECT * FROM social_links ORDER BY sort_order ASC, id ASC');
+        $rawSocial = $stmtSocial->fetchAll();
+        $socialLinks = [];
+        foreach ($rawSocial as $s) {
+            $socialLinks[] = [
+                'id'        => $s['id'],
+                'platform'  => $s['platform'],
+                'label'     => $s['label'],
+                'url'       => $s['url'],
+                'isEnabled' => (bool)$s['is_enabled'],
+                'sortOrder' => (int)$s['sort_order']
+            ];
+        }
+
+        // Fetch Site Sections (Visibility + Full JSON Content)
+        $stmtSections = $pdo->query('SELECT * FROM site_sections ORDER BY sort_order ASC');
+        $rawSections = $stmtSections->fetchAll();
+        $sections = [];
+        foreach ($rawSections as $sec) {
+            $decoded = json_decode($sec['content_json'] ?: '{}', true);
+            if (!is_array($decoded)) {
+                $decoded = [];
+            }
+            $decoded['isEnabled'] = (bool)$sec['is_enabled'];
+            $sections[$sec['section_key']] = $decoded;
+        }
+
+        // Fetch Media Library Assets
+        $stmtMedia = $pdo->query('SELECT id, title, url, category FROM media_assets ORDER BY created_at DESC');
+        $mediaAssets = $stmtMedia->fetchAll() ?: [];
+
         sendJsonResponse(true, [
             'companyInfo' => $companyInfo,
             'products'    => $products,
-            'blogPosts'   => $blogPosts
+            'blogPosts'   => $blogPosts,
+            'socialLinks' => $socialLinks,
+            'sections'    => $sections,
+            'mediaAssets' => $mediaAssets
         ]);
 
     } catch (Throwable $e) {
@@ -136,6 +230,8 @@ switch ($action) {
     case 'update_settings':
         $companyName    = trim($input['name'] ?? $input['company_name'] ?? '');
         $shortName      = trim($input['shortName'] ?? $input['short_name'] ?? '');
+        $yearEst        = trim($input['yearEstablished'] ?? $input['year_established'] ?? '2020');
+        $website        = trim($input['website'] ?? 'minerals.richexim.com');
         $customerCare   = trim($input['customerCare'] ?? $input['customer_care'] ?? '');
         $whatsApp       = trim($input['whatsApp'] ?? $input['whats_app'] ?? '');
         $email          = trim($input['email'] ?? '');
@@ -152,6 +248,8 @@ switch ($action) {
             UPDATE site_settings SET
                 company_name = ?,
                 short_name = ?,
+                year_established = ?,
+                website = ?,
                 customer_care = ?,
                 whats_app = ?,
                 email = ?,
@@ -166,7 +264,7 @@ switch ($action) {
             WHERE id = 1
         ');
         $stmt->execute([
-            $companyName, $shortName, $customerCare, $whatsApp, $email, $gst,
+            $companyName, $shortName, $yearEst, $website, $customerCare, $whatsApp, $email, $gst,
             $emergency, $regAddress, $regMapUrl, $bioAddress, $bioMapUrl,
             $businessHours, $weeklyHoliday
         ]);
@@ -221,6 +319,7 @@ switch ($action) {
         $specs       = json_encode($input['specs'] ?? [], JSON_UNESCAPED_UNICODE);
         $apps        = json_encode($input['applications'] ?? [], JSON_UNESCAPED_UNICODE);
         $isFeatured  = !empty($input['isFeatured']) ? 1 : 0;
+        $isEnabled   = array_key_exists('isEnabled', $input) ? ($input['isEnabled'] ? 1 : 0) : 1;
         $sortOrder   = (int)($input['sortOrder'] ?? 0);
 
         if (empty($id) || empty($name)) {
@@ -230,8 +329,8 @@ switch ($action) {
         $stmt = $pdo->prepare('
             INSERT INTO products (
                 id, name, category, tagline, badge, image, standard_origin, min_order,
-                packing_options, supplied_items, specs, applications, is_featured, sort_order
-            ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+                packing_options, supplied_items, specs, applications, is_featured, is_enabled, sort_order
+            ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
             ON DUPLICATE KEY UPDATE
                 name = VALUES(name),
                 category = VALUES(category),
@@ -245,11 +344,12 @@ switch ($action) {
                 specs = VALUES(specs),
                 applications = VALUES(applications),
                 is_featured = VALUES(is_featured),
+                is_enabled = VALUES(is_enabled),
                 sort_order = VALUES(sort_order)
         ');
         $stmt->execute([
             $id, $name, $category, $tagline, $badge, $image, $origin, $minOrder,
-            $packing, $items, $specs, $apps, $isFeatured, $sortOrder
+            $packing, $items, $specs, $apps, $isFeatured, $isEnabled, $sortOrder
         ]);
 
         sendJsonResponse(true, 'Product saved successfully.');
@@ -316,7 +416,7 @@ switch ($action) {
 
         sendJsonResponse(true, [
             'id'      => $id,
-            'message' => 'Article published successfully.'
+            'message' => 'Article saved successfully.'
         ]);
         break;
 
@@ -330,6 +430,103 @@ switch ($action) {
         $stmt->execute([$id]);
 
         sendJsonResponse(true, 'Article deleted successfully.');
+        break;
+
+    case 'save_social_link':
+        $id        = trim($input['id'] ?? '') ?: ('social-' . time());
+        $platform  = trim($input['platform'] ?? 'linkedin');
+        $label     = trim($input['label'] ?? ucfirst($platform));
+        $url       = trim($input['url'] ?? '');
+        $isEnabled = array_key_exists('isEnabled', $input) ? ($input['isEnabled'] ? 1 : 0) : 1;
+        $sortOrder = (int)($input['sortOrder'] ?? 0);
+
+        if (empty($url)) {
+            sendJsonResponse(false, 'Social media URL is required.', 400);
+        }
+
+        $stmt = $pdo->prepare('
+            INSERT INTO social_links (id, platform, label, url, is_enabled, sort_order)
+            VALUES (?, ?, ?, ?, ?, ?)
+            ON DUPLICATE KEY UPDATE
+                platform = VALUES(platform),
+                label = VALUES(label),
+                url = VALUES(url),
+                is_enabled = VALUES(is_enabled),
+                sort_order = VALUES(sort_order)
+        ');
+        $stmt->execute([$id, $platform, $label, $url, $isEnabled, $sortOrder]);
+
+        sendJsonResponse(true, ['id' => $id, 'message' => 'Social media link saved successfully.']);
+        break;
+
+    case 'delete_social_link':
+        $id = trim($input['id'] ?? $_GET['id'] ?? '');
+        if (empty($id)) {
+            sendJsonResponse(false, 'Social link ID is required.', 400);
+        }
+
+        $stmt = $pdo->prepare('DELETE FROM social_links WHERE id = ?');
+        $stmt->execute([$id]);
+
+        sendJsonResponse(true, 'Social media link deleted successfully.');
+        break;
+
+    case 'save_section':
+        $sectionKey  = preg_replace('/[^a-zA-Z0-9_-]/', '', (string)($input['sectionKey'] ?? ''));
+        $sectionName = trim($input['sectionName'] ?? $sectionKey);
+        $data        = $input['data'] ?? [];
+
+        if (empty($sectionKey) || !is_array($data)) {
+            sendJsonResponse(false, 'Valid section key and data payload are required.', 400);
+        }
+
+        $isEnabled   = array_key_exists('isEnabled', $data) ? ($data['isEnabled'] ? 1 : 0) : 1;
+        $contentJson = json_encode($data, JSON_UNESCAPED_UNICODE);
+
+        $stmt = $pdo->prepare('
+            INSERT INTO site_sections (section_key, section_name, is_enabled, content_json)
+            VALUES (?, ?, ?, ?)
+            ON DUPLICATE KEY UPDATE
+                section_name = VALUES(section_name),
+                is_enabled = VALUES(is_enabled),
+                content_json = VALUES(content_json)
+        ');
+        $stmt->execute([$sectionKey, $sectionName, $isEnabled, $contentJson]);
+
+        sendJsonResponse(true, 'Section updated in MySQL successfully.');
+        break;
+
+    case 'save_all_sections':
+        $sectionsPayload = $input['sections'] ?? null;
+        if (!is_array($sectionsPayload)) {
+            sendJsonResponse(false, 'Sections payload is required.', 400);
+        }
+
+        $order = 1;
+        $stmt = $pdo->prepare('
+            INSERT INTO site_sections (section_key, section_name, is_enabled, content_json, sort_order)
+            VALUES (?, ?, ?, ?, ?)
+            ON DUPLICATE KEY UPDATE
+                is_enabled = VALUES(is_enabled),
+                content_json = VALUES(content_json),
+                sort_order = VALUES(sort_order)
+        ');
+
+        foreach ($sectionsPayload as $key => $secData) {
+            if (!is_array($secData)) continue;
+            $cleanKey = preg_replace('/[^a-zA-Z0-9_-]/', '', (string)$key);
+            if (empty($cleanKey)) continue;
+            $isEnabled = array_key_exists('isEnabled', $secData) ? ($secData['isEnabled'] ? 1 : 0) : 1;
+            $stmt->execute([
+                $cleanKey,
+                $cleanKey,
+                $isEnabled,
+                json_encode($secData, JSON_UNESCAPED_UNICODE),
+                $order++
+            ]);
+        }
+
+        sendJsonResponse(true, 'All website sections synced to MySQL successfully.');
         break;
 
     default:

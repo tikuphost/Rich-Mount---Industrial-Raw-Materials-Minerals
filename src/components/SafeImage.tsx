@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import { Mountain } from 'lucide-react';
 
 interface SafeImageProps extends React.ImgHTMLAttributes<HTMLImageElement> {
@@ -6,7 +6,7 @@ interface SafeImageProps extends React.ImgHTMLAttributes<HTMLImageElement> {
 }
 
 /**
- * Resolves local `/assets/...` paths cleanly across root domains (Hostinger)
+ * Resolves local `/assets/...` and `/uploads/...` paths cleanly across root domains (Hostinger)
  * and subpath deployments (GitHub Pages `https://<user>.github.io/<repo>/`).
  */
 export function resolveAssetSrc(src?: string): string | undefined {
@@ -31,19 +31,26 @@ export const SafeImage: React.FC<SafeImageProps> = ({
   alt,
   className = '',
   fallbackTitle,
+  loading = 'lazy',
+  decoding = 'async',
   ...rest
 }) => {
-  const [hasError, setHasError] = useState(false);
   const resolvedSrc = resolveAssetSrc(src);
+  const [hasError, setHasError] = useState(false);
+
+  // Reset error flag whenever the image source updates (e.g., after a new upload)
+  useEffect(() => {
+    setHasError(false);
+  }, [resolvedSrc]);
 
   if (!resolvedSrc || hasError) {
     return (
       <div
-        className={`flex flex-col items-center justify-center bg-gradient-to-br from-[#093c23] via-[#0e4f2f] to-[#052616] text-emerald-100 p-4 text-center ${className}`}
+        className={`flex flex-col items-center justify-center bg-gradient-to-br from-[#3A2B25] via-[#5D3D30] to-[#314832] text-[#F3EDE4] p-4 text-center ${className}`}
         role="img"
         aria-label={alt || fallbackTitle || 'Rich-Mount industrial image'}
       >
-        <Mountain className="w-8 h-8 text-lime-400/80 mb-2" />
+        <Mountain className="w-8 h-8 text-[#C18A3D] mb-2" />
         <span className="text-xs font-semibold tracking-wide text-white/90 line-clamp-2 max-w-[85%]">
           {fallbackTitle || alt || 'Rich-Mount Minerals'}
         </span>
@@ -55,6 +62,8 @@ export const SafeImage: React.FC<SafeImageProps> = ({
     <img
       src={resolvedSrc}
       alt={alt}
+      loading={loading}
+      decoding={decoding}
       referrerPolicy="no-referrer"
       onError={() => setHasError(true)}
       className={className}

@@ -18,13 +18,26 @@ import { Footer } from './components/Footer';
 import { ChatWidget } from './components/ChatWidget';
 import { AdminPanel } from './components/AdminPanel';
 
-import { 
-  INITIAL_PRODUCTS, 
-  INITIAL_BLOG_POSTS, 
-  INITIAL_ENQUIRIES, 
-  COMPANY_INFO 
+import {
+  INITIAL_PRODUCTS,
+  INITIAL_BLOG_POSTS,
+  INITIAL_ENQUIRIES,
+  COMPANY_INFO
 } from './data/initialData';
-import { ProductItem, BlogPost, RFQEnquiry, CompanyInfo } from './types';
+import {
+  INITIAL_SITE_SECTIONS,
+  INITIAL_SOCIAL_LINKS,
+  INITIAL_MEDIA_ASSETS
+} from './data/siteSectionsData';
+import {
+  ProductItem,
+  BlogPost,
+  RFQEnquiry,
+  CompanyInfo,
+  SiteSectionsConfig,
+  SocialLinkItem,
+  MediaAsset
+} from './types';
 import {
   fetchSiteContent,
   fetchEnquiriesFromApi,
@@ -34,16 +47,24 @@ import {
   updateSiteSettingsInApi,
   updateLogoInApi,
   saveProductInApi,
+  deleteProductInApi,
   saveBlogPostInApi,
-  deleteBlogPostInApi
+  deleteBlogPostInApi,
+  saveSocialLinkInApi,
+  deleteSocialLinkInApi,
+  saveSectionInApi,
+  writeLocalCache
 } from './services/api';
 
 export default function App() {
-  // State management (MySQL via PHP API with verified offline fallback)
+  // Full SQL-backed website state (Hostinger MySQL via PHP API + preview cache)
   const [products, setProducts] = useState<ProductItem[]>(INITIAL_PRODUCTS);
   const [blogPosts, setBlogPosts] = useState<BlogPost[]>(INITIAL_BLOG_POSTS);
   const [enquiries, setEnquiries] = useState<RFQEnquiry[]>(INITIAL_ENQUIRIES);
   const [companyInfo, setCompanyInfo] = useState<CompanyInfo>(COMPANY_INFO);
+  const [sections, setSections] = useState<SiteSectionsConfig>(INITIAL_SITE_SECTIONS);
+  const [socialLinks, setSocialLinks] = useState<SocialLinkItem[]>(INITIAL_SOCIAL_LINKS);
+  const [mediaAssets, setMediaAssets] = useState<MediaAsset[]>(INITIAL_MEDIA_ASSETS);
 
   // Modals & filter state
   const [selectedProduct, setSelectedProduct] = useState<ProductItem | null>(null);
@@ -52,15 +73,18 @@ export default function App() {
   const [rfqPrefillProduct, setRfqPrefillProduct] = useState<string>('Iron Ore & Its Products');
   const [activeCategoryFilter, setActiveCategoryFilter] = useState<string>('all');
 
-  // Load from MySQL via PHP API on mount
+  // Load all data from Hostinger MySQL via /api/content.php on mount
   useEffect(() => {
-    fetchSiteContent().then(res => {
+    fetchSiteContent().then((res) => {
       if (res.companyInfo) setCompanyInfo(res.companyInfo);
       if (res.products && res.products.length > 0) setProducts(res.products);
       if (res.blogPosts && res.blogPosts.length > 0) setBlogPosts(res.blogPosts);
+      if (res.sections) setSections(res.sections);
+      if (res.socialLinks) setSocialLinks(res.socialLinks);
+      if (res.mediaAssets && res.mediaAssets.length > 0) setMediaAssets(res.mediaAssets);
     });
 
-    fetchEnquiriesFromApi().then(enqs => {
+    fetchEnquiriesFromApi().then((enqs) => {
       if (enqs && enqs.length > 0) setEnquiries(enqs);
     });
   }, []);
@@ -77,57 +101,149 @@ export default function App() {
   };
 
   const handleEnquirySubmitted = async (newEnquiry: RFQEnquiry) => {
-    setEnquiries(prev => [newEnquiry, ...prev]);
+    setEnquiries((prev) => {
+      const next = [newEnquiry, ...prev];
+      writeLocalCache({ enquiries: next });
+      return next;
+    });
     await submitEnquiryToApi(newEnquiry);
   };
 
   const handleUpdateEnquiryStatus = async (id: string, newStatus: RFQEnquiry['status']) => {
-    setEnquiries(prev => prev.map(e => e.id === id ? { ...e, status: newStatus } : e));
+    setEnquiries((prev) => {
+      const next = prev.map((e) => (e.id === id ? { ...e, status: newStatus } : e));
+      writeLocalCache({ enquiries: next });
+      return next;
+    });
     await updateEnquiryStatusInApi(id, newStatus);
   };
 
   const handleDeleteEnquiry = async (id: string) => {
-    setEnquiries(prev => prev.filter(e => e.id !== id));
+    setEnquiries((prev) => {
+      const next = prev.filter((e) => e.id !== id);
+      writeLocalCache({ enquiries: next });
+      return next;
+    });
     await deleteEnquiryInApi(id);
   };
 
   const handleAddBlogPost = async (post: BlogPost) => {
-    setBlogPosts(prev => [post, ...prev]);
+    setBlogPosts((prev) => {
+      const next = [post, ...prev];
+      writeLocalCache({ blogPosts: next });
+      return next;
+    });
     await saveBlogPostInApi(post);
   };
 
   const handleUpdateBlogPost = async (updated: BlogPost) => {
-    setBlogPosts(prev => prev.map(b => b.id === updated.id ? updated : b));
+    setBlogPosts((prev) => {
+      const next = prev.map((b) => (b.id === updated.id ? updated : b));
+      writeLocalCache({ blogPosts: next });
+      return next;
+    });
     await saveBlogPostInApi(updated);
   };
 
   const handleDeleteBlogPost = async (id: string) => {
-    setBlogPosts(prev => prev.filter(b => b.id !== id));
+    setBlogPosts((prev) => {
+      const next = prev.filter((b) => b.id !== id);
+      writeLocalCache({ blogPosts: next });
+      return next;
+    });
     await deleteBlogPostInApi(id);
   };
 
+  const handleAddProduct = async (product: ProductItem) => {
+    setProducts((prev) => {
+      const next = [product, ...prev];
+      writeLocalCache({ products: next });
+      return next;
+    });
+    await saveProductInApi(product);
+  };
+
   const handleUpdateProduct = async (updated: ProductItem) => {
-    setProducts(prev => prev.map(p => p.id === updated.id ? updated : p));
+    setProducts((prev) => {
+      const next = prev.map((p) => (p.id === updated.id ? updated : p));
+      writeLocalCache({ products: next });
+      return next;
+    });
     await saveProductInApi(updated);
+  };
+
+  const handleDeleteProduct = async (id: string) => {
+    setProducts((prev) => {
+      const next = prev.filter((p) => p.id !== id);
+      writeLocalCache({ products: next });
+      return next;
+    });
+    await deleteProductInApi(id);
   };
 
   const handleUpdateCompanyInfo = async (info: CompanyInfo) => {
     setCompanyInfo(info);
+    writeLocalCache({ companyInfo: info });
     await updateSiteSettingsInApi(info);
     if (info.logo) {
       await updateLogoInApi(info.logo);
     }
   };
 
+  const handleSaveSection = async <K extends keyof SiteSectionsConfig>(
+    key: K,
+    websiteName: string,
+    data: SiteSectionsConfig[K]
+  ) => {
+    setSections((prev) => {
+      const next = { ...prev, [key]: data };
+      writeLocalCache({ sections: next });
+      return next;
+    });
+    await saveSectionInApi(key, websiteName, data);
+  };
+
+  const handleSaveSocialLink = async (link: SocialLinkItem) => {
+    setSocialLinks((prev) => {
+      const exists = prev.some((s) => s.id === link.id);
+      const next = exists
+        ? prev.map((s) => (s.id === link.id ? link : s))
+        : [...prev, link];
+      writeLocalCache({ socialLinks: next });
+      return next;
+    });
+    await saveSocialLinkInApi(link);
+  };
+
+  const handleDeleteSocialLink = async (id: string) => {
+    setSocialLinks((prev) => {
+      const next = prev.filter((s) => s.id !== id);
+      writeLocalCache({ socialLinks: next });
+      return next;
+    });
+    await deleteSocialLinkInApi(id);
+  };
+
+  const handleAssetUploaded = (asset: MediaAsset) => {
+    setMediaAssets((prev) => {
+      if (prev.some((a) => a.url === asset.url)) return prev;
+      const next = [asset, ...prev];
+      writeLocalCache({ mediaAssets: next });
+      return next;
+    });
+  };
+
   return (
-    <div className="min-h-screen bg-white text-slate-900 font-sans selection:bg-emerald-200 selection:text-emerald-900">
-      
+    <div className="min-h-screen bg-[#FAF8F5] text-[#3A2B25] font-sans selection:bg-[#C18A3D]/30 selection:text-[#3A2B25]">
+
       {/* Top Navigation */}
-      <Navbar 
-        onOpenRFQ={(prodName) => handleOpenRFQ(prodName)} 
+      <Navbar
+        onOpenRFQ={(prodName) => handleOpenRFQ(prodName)}
         onOpenAdmin={() => setIsAdminOpen(true)}
         enquiriesCount={enquiries.length}
         companyInfo={companyInfo}
+        sections={sections}
+        socialLinks={socialLinks}
         onSelectCategory={(cat) => {
           setActiveCategoryFilter(cat);
           const el = document.getElementById('products');
@@ -135,89 +251,131 @@ export default function App() {
         }}
       />
 
-      {/* Hero Section */}
-      <Hero 
-        onOpenRFQ={() => handleOpenRFQ()} 
-      />
+      {/* Hero Banner */}
+      {sections.hero.isEnabled !== false && (
+        <Hero
+          onOpenRFQ={() => handleOpenRFQ()}
+          sectionData={sections.hero}
+        />
+      )}
 
-      {/* Trust & Credential Metrics */}
-      <ValuePillars />
+      {/* Value Pillars */}
+      {sections.valuePillars.isEnabled !== false && (
+        <ValuePillars sectionData={sections.valuePillars} />
+      )}
 
-      {/* About Section */}
-      <AboutSection />
+      {/* About Us */}
+      {sections.about.isEnabled !== false && (
+        <AboutSection companyInfo={companyInfo} sectionData={sections.about} />
+      )}
 
       {/* Key Industries We Serve */}
-      <IndustriesSection />
+      {sections.industries.isEnabled !== false && (
+        <IndustriesSection sectionData={sections.industries} />
+      )}
 
-      {/* Products & Technical Catalog */}
-      <ProductsSection 
-        products={products}
-        onSelectProduct={(product) => setSelectedProduct(product)}
-        onOpenRFQForProduct={(productName) => handleOpenRFQ(productName)}
-        activeCategoryFilter={activeCategoryFilter}
-        setActiveCategoryFilter={setActiveCategoryFilter}
-      />
+      {/* Our Products */}
+      {sections.products.isEnabled !== false && (
+        <ProductsSection
+          products={products}
+          onSelectProduct={(product) => setSelectedProduct(product)}
+          onOpenRFQForProduct={(productName) => handleOpenRFQ(productName)}
+          activeCategoryFilter={activeCategoryFilter}
+          setActiveCategoryFilter={setActiveCategoryFilter}
+          sectionData={sections.products}
+        />
+      )}
 
-      {/* Dark Green Stats & CTA Banner matching screenshot */}
-      <StatsBanner 
-        onOpenRFQ={() => handleOpenRFQ()}
-      />
+      {/* Stats & CTA Banner */}
+      {sections.statsBanner.isEnabled !== false && (
+        <StatsBanner
+          onOpenRFQ={() => handleOpenRFQ()}
+          sectionData={sections.statsBanner}
+        />
+      )}
 
-      {/* Quality Assurance, 10-step QC & Testing Scope */}
-      <QualitySection />
+      {/* Quality & QC */}
+      {sections.quality.isEnabled !== false && (
+        <QualitySection sectionData={sections.quality} />
+      )}
 
-      {/* Global Trade & Export Logistics Matrix */}
-      <ExportMatrixSection 
-        onOpenRFQ={() => handleOpenRFQ()}
-      />
+      {/* Global Trade */}
+      {sections.globalTrade.isEnabled !== false && (
+        <ExportMatrixSection
+          onOpenRFQ={() => handleOpenRFQ()}
+          sectionData={sections.globalTrade}
+        />
+      )}
 
       {/* Why Buy From Us */}
-      <WhyUsSection />
+      {sections.whyUs.isEnabled !== false && (
+        <WhyUsSection sectionData={sections.whyUs} />
+      )}
 
-      {/* Market Reports & Whitepapers Blog */}
-      <BlogSection 
-        posts={blogPosts}
-        onSelectPost={(post) => setSelectedBlog(post)}
-      />
+      {/* Market Blog */}
+      {sections.blog.isEnabled !== false && (
+        <BlogSection
+          posts={blogPosts}
+          onSelectPost={(post) => setSelectedBlog(post)}
+          sectionData={sections.blog}
+        />
+      )}
 
-      {/* Request a Technical & Commercial Offer (RFQ) */}
-      <RFQSection 
-        products={products}
-        prefilledProduct={rfqPrefillProduct}
-        onEnquirySubmitted={handleEnquirySubmitted}
-      />
+      {/* Request a Quote (RFQ) */}
+      {sections.rfq.isEnabled !== false && (
+        <RFQSection
+          products={products}
+          prefilledProduct={rfqPrefillProduct}
+          onEnquirySubmitted={handleEnquirySubmitted}
+          companyInfo={companyInfo}
+          sectionData={sections.rfq}
+        />
+      )}
 
-      {/* Contact Us & Facilities */}
-      <ContactSection />
+      {/* Contact & Facilities */}
+      {sections.contact.isEnabled !== false && (
+        <ContactSection
+          companyInfo={companyInfo}
+          sectionData={sections.contact}
+        />
+      )}
 
       {/* Footer */}
-      <Footer 
-        onOpenRFQ={() => handleOpenRFQ()}
-        onOpenAdmin={() => setIsAdminOpen(true)}
-        companyInfo={companyInfo}
-      />
+      {sections.footer.isEnabled !== false && (
+        <Footer
+          onOpenRFQ={() => handleOpenRFQ()}
+          onOpenAdmin={() => setIsAdminOpen(true)}
+          companyInfo={companyInfo}
+          sections={sections}
+          socialLinks={socialLinks}
+        />
+      )}
 
-      {/* Floating Chat Widget (Richexim Export Desk + WhatsApp) */}
-      <ChatWidget 
-        onOpenRFQForProduct={(productName) => handleOpenRFQ(productName)}
-      />
+      {/* Trade Desk Chat Widget */}
+      {sections.chatWidget.isEnabled !== false && (
+        <ChatWidget
+          onOpenRFQForProduct={(productName) => handleOpenRFQ(productName)}
+          companyInfo={companyInfo}
+          sectionData={sections.chatWidget}
+        />
+      )}
 
       {/* Product Detail Modal */}
-      <ProductDetailModal 
+      <ProductDetailModal
         product={selectedProduct}
         onClose={() => setSelectedProduct(null)}
         onOpenRFQForProduct={(productName: string) => handleOpenRFQ(productName)}
       />
 
       {/* Blog Article Reader Modal */}
-      <BlogDetailModal 
+      <BlogDetailModal
         post={selectedBlog}
         onClose={() => setSelectedBlog(null)}
         onOpenRFQ={() => handleOpenRFQ()}
       />
 
-      {/* Admin Panel Modal */}
-      <AdminPanel 
+      {/* Admin Panel Dashboard */}
+      <AdminPanel
         isOpen={isAdminOpen}
         onClose={() => setIsAdminOpen(false)}
         enquiries={enquiries}
@@ -228,9 +386,18 @@ export default function App() {
         onUpdateBlogPost={handleUpdateBlogPost}
         onDeleteBlogPost={handleDeleteBlogPost}
         products={products}
+        onAddProduct={handleAddProduct}
         onUpdateProduct={handleUpdateProduct}
+        onDeleteProduct={handleDeleteProduct}
         companyInfo={companyInfo}
-        onUpdateCompanyInfo={setCompanyInfo}
+        onUpdateCompanyInfo={handleUpdateCompanyInfo}
+        sections={sections}
+        onSaveSection={handleSaveSection}
+        socialLinks={socialLinks}
+        onSaveSocialLink={handleSaveSocialLink}
+        onDeleteSocialLink={handleDeleteSocialLink}
+        mediaAssets={mediaAssets}
+        onAssetUploaded={handleAssetUploaded}
       />
 
     </div>

@@ -130,10 +130,35 @@ if (basename($_SERVER['SCRIPT_FILENAME'] ?? '') === 'auth.php') {
             $stmt->execute([$username, $username]);
             $admin = $stmt->fetch();
 
-            if (!$admin || !password_verify($password, $admin['password_hash'])) {
+            $passwordValid = false;
+            $needsRehashToBcrypt = false;
+
+            if ($admin) {
+                $storedHash = (string)$admin['password_hash'];
+                if (str_starts_with($storedHash, 'sha256$')) {
+                    $parts = explode('$', $storedHash, 3);
+                    if (count($parts) === 3) {
+                        $computed = hash('sha256', $parts[1] . $password);
+                        if (hash_equals($parts[2], $computed)) {
+                            $passwordValid = true;
+                            $needsRehashToBcrypt = true;
+                        }
+                    }
+                } elseif (password_verify($password, $storedHash)) {
+                    $passwordValid = true;
+                }
+            }
+
+            if (!$admin || !$passwordValid) {
                 // Mitigate timing attacks with slight pause
                 usleep(200000);
                 sendJsonResponse(false, 'Invalid credentials. Access denied.', 401);
+            }
+
+            if ($needsRehashToBcrypt) {
+                $bcryptHash = password_hash($password, PASSWORD_BCRYPT, ['cost' => 12]);
+                $rehashStmt = $pdo->prepare('UPDATE admins SET password_hash = ? WHERE id = ?');
+                $rehashStmt->execute([$bcryptHash, $admin['id']]);
             }
 
             // Regenerate session ID to prevent session fixation

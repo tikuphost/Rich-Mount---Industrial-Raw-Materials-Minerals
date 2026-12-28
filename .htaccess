@@ -24,15 +24,20 @@ AddDefaultCharset UTF-8
     AddType image/x-icon           .ico
 </IfModule>
 
-# 4. Security Headers
+# 4. Gzip Compression for Fast Website Delivery
+<IfModule mod_deflate.c>
+    AddOutputFilterByType DEFLATE text/html text/plain text/xml text/css text/javascript application/javascript application/json image/svg+xml
+</IfModule>
+
+# 5. Security & Fast Static Caching Headers
 <IfModule mod_headers.c>
     Header set X-Content-Type-Options "nosniff"
     Header set X-Frame-Options "SAMEORIGIN"
     Header set X-XSS-Protection "1; mode=block"
     Header set Referrer-Policy "strict-origin-when-cross-origin"
-    
-    # Cache Control for fingerprinted Vite static assets
-    <FilesMatch "\.(js|mjs|css|woff2|woff|ttf|png|jpg|jpeg|gif|webp|svg|ico)$">
+
+    # Cache Control for fingerprinted Vite static assets & images
+    <FilesMatch "\.(js|mjs|css|woff2|woff|ttf|png|jpg|jpeg|gif|webp|avif|svg|ico)$">
         Header set Cache-Control "public, max-age=31536000, immutable"
     </FilesMatch>
 

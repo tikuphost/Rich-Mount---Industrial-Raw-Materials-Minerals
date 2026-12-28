@@ -35,20 +35,20 @@ export const RichmountLogo: React.FC<RichmountLogoProps> = ({
     >
       <defs>
         <linearGradient id="rm-grad-1" x1="0%" y1="0%" x2="100%" y2="100%">
-          <stop offset="0%" stopColor="#10b981" />
-          <stop offset="100%" stopColor="#047857" />
+          <stop offset="0%" stopColor="#955D3F" />
+          <stop offset="100%" stopColor="#5D3D30" />
         </linearGradient>
         <linearGradient id="rm-grad-2" x1="0%" y1="0%" x2="100%" y2="100%">
-          <stop offset="0%" stopColor="#84cc16" />
-          <stop offset="100%" stopColor="#15803d" />
+          <stop offset="0%" stopColor="#C18A3D" />
+          <stop offset="100%" stopColor="#665D2B" />
         </linearGradient>
         <linearGradient id="rm-grad-3" x1="0%" y1="0%" x2="100%" y2="100%">
-          <stop offset="0%" stopColor={isDark ? "#a7f3d0" : "#093c23"} />
-          <stop offset="100%" stopColor={isDark ? "#34d399" : "#062917"} />
+          <stop offset="0%" stopColor={isDark ? "#E0B46A" : "#314832"} />
+          <stop offset="100%" stopColor={isDark ? "#C18A3D" : "#3A2B25"} />
         </linearGradient>
         <linearGradient id="rm-gold" x1="0%" y1="0%" x2="100%" y2="100%">
-          <stop offset="0%" stopColor="#facc15" />
-          <stop offset="100%" stopColor="#ca8a04" />
+          <stop offset="0%" stopColor="#E0B46A" />
+          <stop offset="100%" stopColor="#C18A3D" />
         </linearGradient>
       </defs>
 
@@ -59,8 +59,8 @@ export const RichmountLogo: React.FC<RichmountLogoProps> = ({
         width="50" 
         height="50" 
         rx="12" 
-        fill={isDark ? "rgba(6, 78, 59, 0.45)" : "#f0fdf4"} 
-        stroke={isDark ? "rgba(52, 211, 153, 0.35)" : "#bbf7d0"} 
+        fill={isDark ? "rgba(93, 61, 48, 0.5)" : "#F3EDE4"} 
+        stroke={isDark ? "rgba(193, 138, 61, 0.55)" : "#DFD2C0"} 
         strokeWidth="1.5"
       />
 
@@ -80,13 +80,13 @@ export const RichmountLogo: React.FC<RichmountLogoProps> = ({
       <polygon 
         points="27,10 21,38 33,38" 
         fill="url(#rm-grad-3)" 
-        opacity="0.9"
+        opacity="0.92"
       />
 
       {/* Front Foreground Diamond / Crystal Cut */}
       <polygon 
         points="27,24 35,38 27,44 19,38" 
-        fill={isDark ? "#ecfdf5" : "#ffffff"} 
+        fill={isDark ? "#FAF8F5" : "#ffffff"} 
         opacity="0.95"
       />
       <polygon 
@@ -101,7 +101,7 @@ export const RichmountLogo: React.FC<RichmountLogoProps> = ({
         width="28" 
         height="3" 
         rx="1.5" 
-        fill={isDark ? "#86efac" : "#093c23"} 
+        fill={isDark ? "#C18A3D" : "#314832"} 
       />
     </svg>
   );
@@ -117,15 +117,15 @@ export const RichmountLogo: React.FC<RichmountLogoProps> = ({
     >
       <defs>
         <linearGradient id="shield-grad" x1="0%" y1="0%" x2="100%" y2="100%">
-          <stop offset="0%" stopColor="#059669" />
-          <stop offset="100%" stopColor="#064e3b" />
+          <stop offset="0%" stopColor="#955D3F" />
+          <stop offset="100%" stopColor="#314832" />
         </linearGradient>
       </defs>
       {/* Hexagonal Shield */}
       <polygon 
         points="27,4 47,15 47,39 27,50 7,39 7,15" 
-        fill={isDark ? "#064e3b" : "#f0fdf4"}
-        stroke={isDark ? "#34d399" : "#15803d"}
+        fill={isDark ? "#5D3D30" : "#F3EDE4"}
+        stroke={isDark ? "#C18A3D" : "#314832"}
         strokeWidth="2"
       />
       {/* Inner Diamond / Crystal */}
@@ -136,7 +136,7 @@ export const RichmountLogo: React.FC<RichmountLogoProps> = ({
       {/* Stylized M & R crossing facets */}
       <path 
         d="M20 27L27 18L34 27M27 18V36M18 36H36" 
-        stroke={isDark ? "#a7f3d0" : "#ffffff"} 
+        stroke={isDark ? "#E0B46A" : "#ffffff"} 
         strokeWidth="2.5" 
         strokeLinecap="round" 
         strokeLinejoin="round" 
@@ -159,8 +159,8 @@ export const RichmountLogo: React.FC<RichmountLogoProps> = ({
         width="48" 
         height="48" 
         rx="10" 
-        fill={isDark ? "#093c23" : "#093c23"} 
-        stroke={isDark ? "#4ade80" : "#84cc16"} 
+        fill={isDark ? "#314832" : "#3A2B25"} 
+        stroke={isDark ? "#C18A3D" : "#955D3F"} 
         strokeWidth="2" 
       />
       <text 
@@ -180,12 +180,12 @@ export const RichmountLogo: React.FC<RichmountLogoProps> = ({
         fontFamily="system-ui, -apple-system, sans-serif" 
         fontWeight="900" 
         fontSize="24" 
-        fill="#84cc16"
+        fill="#C18A3D"
         letterSpacing="-1"
       >
         M
       </text>
-      <circle cx="43" cy="15" r="3" fill="#4ade80" />
+      <circle cx="43" cy="15" r="3" fill="#955D3F" />
     </svg>
   );
 
@@ -238,8 +238,8 @@ export const RichmountLogo: React.FC<RichmountLogoProps> = ({
             <span 
               className={`font-black tracking-tight leading-tight transition-colors ${
                 isDark 
-                  ? 'text-white group-hover:text-lime-300' 
-                  : 'text-[#093c23] group-hover:text-emerald-800'
+                  ? 'text-white group-hover:text-[#E0B46A]' 
+                  : 'text-[#3A2B25] group-hover:text-[#5D3D30]'
               }`}
               style={{ fontSize: `${Math.max(16, Math.round(height * 0.42))}px` }}
             >
@@ -248,8 +248,8 @@ export const RichmountLogo: React.FC<RichmountLogoProps> = ({
             <span 
               className={`text-[9px] font-extrabold uppercase px-1.5 py-0.2 rounded tracking-wider ${
                 isDark 
-                  ? 'bg-emerald-900/90 text-lime-400 border border-emerald-700/60' 
-                  : 'bg-emerald-50 text-emerald-800 border border-emerald-200'
+                  ? 'bg-[#5D3D30] text-[#E0B46A] border border-[#955D3F]/60' 
+                  : 'bg-[#F3EDE4] text-[#5D3D30] border border-[#DFD2C0]'
               }`}
             >
               EXIM
@@ -259,8 +259,8 @@ export const RichmountLogo: React.FC<RichmountLogoProps> = ({
           <span 
             className={`font-bold tracking-widest uppercase transition-colors ${
               isDark 
-                ? 'text-emerald-300 group-hover:text-emerald-200' 
-                : 'text-emerald-700 group-hover:text-emerald-900'
+                ? 'text-[#E0B46A]/90 group-hover:text-white' 
+                : 'text-[#665D2B] group-hover:text-[#314832]'
             }`}
             style={{ fontSize: `${Math.max(8, Math.round(height * 0.19))}px`, letterSpacing: '0.12em' }}
           >

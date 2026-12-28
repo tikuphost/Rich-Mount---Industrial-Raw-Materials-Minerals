@@ -67,27 +67,71 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && !$isLocked) {
                 throw new Exception('Unable to read database.sql schema file.');
             }
 
-            // Split and execute SQL queries safely
-            $queries = preg_split('/;\s*[\r\n]+/', $sqlContent);
-            foreach ($queries as $q) {
-                $q = trim($q);
-                // Skip empty lines and comment lines
-                if (empty($q) || str_starts_with($q, '--') || str_starts_with($q, '/*')) {
+            // Strip standalone single-line SQL comments (-- ...) before splitting statements safely
+            $lines = preg_split('/\r\n|\r|\n/', $sqlContent);
+            $cleanLines = [];
+            foreach ($lines as $line) {
+                $trimmed = ltrim($line);
+                if (str_starts_with($trimmed, '--')) {
                     continue;
                 }
+                $cleanLines[] = $line;
+            }
+            $cleanSql = implode("\n", $cleanLines);
+
+            // Quote-aware semicolon splitter so semicolons inside JSON/HTML strings never break SQL execution
+            $statements = [];
+            $buffer = '';
+            $inSingleQuote = false;
+            $len = strlen($cleanSql);
+            for ($i = 0; $i < $len; $i++) {
+                $ch = $cleanSql[$i];
+                if ($ch === "'" && ($i === 0 || $cleanSql[$i - 1] !== '\\')) {
+                    if ($inSingleQuote && $i + 1 < $len && $cleanSql[$i + 1] === "'") {
+                        $buffer .= "''";
+                        $i++;
+                        continue;
+                    }
+                    $inSingleQuote = !$inSingleQuote;
+                    $buffer .= $ch;
+                } elseif ($ch === ';' && !$inSingleQuote) {
+                    $stmt = trim($buffer);
+                    if ($stmt !== '') {
+                        $statements[] = $stmt;
+                    }
+                    $buffer = '';
+                } else {
+                    $buffer .= $ch;
+                }
+            }
+            if (trim($buffer) !== '') {
+                $statements[] = trim($buffer);
+            }
+
+            foreach ($statements as $q) {
                 $pdo->exec($q);
             }
 
-            // Insert or Update the secure Administrator Account
+            // Insert or Update the secure Administrator Account (avoiding unique email conflict with seeded admin)
             $adminHash = password_hash($adminPass, PASSWORD_BCRYPT, ['cost' => 12]);
-            $stmtAdmin = $pdo->prepare('
-                INSERT INTO admins (username, email, password_hash, role, created_at)
-                VALUES (?, ?, ?, "admin", CURRENT_TIMESTAMP)
-                ON DUPLICATE KEY UPDATE
-                    email = VALUES(email),
-                    password_hash = VALUES(password_hash)
-            ');
-            $stmtAdmin->execute([$adminUser, $adminEmail, $adminHash]);
+            $stmtExisting = $pdo->prepare('SELECT id FROM admins WHERE username = ? OR email = ? LIMIT 1');
+            $stmtExisting->execute([$adminUser, $adminEmail]);
+            $existingAdmin = $stmtExisting->fetch();
+
+            if ($existingAdmin) {
+                $stmtUpdate = $pdo->prepare('
+                    UPDATE admins
+                    SET username = ?, email = ?, password_hash = ?, role = "admin"
+                    WHERE id = ?
+                ');
+                $stmtUpdate->execute([$adminUser, $adminEmail, $adminHash, $existingAdmin['id']]);
+            } else {
+                $stmtInsert = $pdo->prepare('
+                    INSERT INTO admins (username, email, password_hash, role, created_at)
+                    VALUES (?, ?, ?, "admin", CURRENT_TIMESTAMP)
+                ');
+                $stmtInsert->execute([$adminUser, $adminEmail, $adminHash]);
+            }
 
             // Update site URL in site_settings if provided
             if (!empty($siteUrl)) {
@@ -126,8 +170,8 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && !$isLocked) {
     *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
     body {
       font-family: 'Plus Jakarta Sans', -apple-system, sans-serif;
-      background: #052616;
-      color: #1e293b;
+      background: #3A2B25;
+      color: #3A2B25;
       min-height: 100vh;
       display: flex;
       align-items: center;
@@ -141,25 +185,25 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && !$isLocked) {
       width: 100%;
       box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.45);
       overflow: hidden;
-      border: 1px solid rgba(255, 255, 255, 0.1);
+      border: 1px solid #5D3D30;
     }
     .header {
-      background: linear-gradient(135deg, #093c23 0%, #052616 100%);
+      background: linear-gradient(135deg, #3A2B25 0%, #5D3D30 55%, #314832 100%);
       color: #ffffff;
       padding: 32px 32px 28px;
-      border-bottom: 3px solid #84cc16;
+      border-bottom: 3px solid #C18A3D;
     }
     .badge {
       display: inline-block;
-      background: rgba(132, 204, 22, 0.2);
-      color: #a3e635;
+      background: rgba(193, 138, 61, 0.2);
+      color: #E0B46A;
       font-size: 11px;
       font-weight: 800;
       letter-spacing: 0.08em;
       text-transform: uppercase;
       padding: 4px 10px;
       border-radius: 9999px;
-      border: 1px solid rgba(132, 204, 22, 0.4);
+      border: 1px solid rgba(193, 138, 61, 0.45);
       margin-bottom: 12px;
     }
     .title {
@@ -171,7 +215,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && !$isLocked) {
     }
     .subtitle {
       font-size: 13px;
-      color: #a7f3d0;
+      color: #F3EDE4;
       line-height: 1.5;
     }
     .body {
@@ -188,17 +232,17 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && !$isLocked) {
       margin-bottom: 24px;
     }
     .alert-success {
-      background: #f0fdf4;
-      border: 1px solid #bbf7d0;
-      color: #166534;
+      background: #FAF8F5;
+      border: 1px solid #DFD2C0;
+      color: #314832;
       padding: 20px;
       border-radius: 16px;
       margin-bottom: 24px;
       text-align: center;
     }
     .sys-checks {
-      background: #f8fafc;
-      border: 1px solid #e2e8f0;
+      background: #FAF8F5;
+      border: 1px solid #E4DACB;
       border-radius: 14px;
       padding: 16px;
       margin-bottom: 24px;
@@ -211,19 +255,19 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && !$isLocked) {
       flex-direction: column;
       gap: 2px;
     }
-    .check-label { font-size: 11px; color: #64748b; font-weight: 600; text-transform: uppercase; }
+    .check-label { font-size: 11px; color: #955D3F; font-weight: 600; text-transform: uppercase; }
     .check-val { font-size: 12px; font-weight: 700; display: flex; align-items: center; gap: 4px; }
-    .check-ok { color: #15803d; }
+    .check-ok { color: #314832; }
     .check-fail { color: #b91c1c; }
     .section-title {
       font-size: 14px;
       font-weight: 800;
-      color: #0f172a;
+      color: #3A2B25;
       text-transform: uppercase;
       letter-spacing: 0.05em;
       margin: 20px 0 12px;
       padding-bottom: 6px;
-      border-bottom: 1px solid #e2e8f0;
+      border-bottom: 1px solid #E4DACB;
     }
     .form-grid {
       display: grid;
@@ -236,33 +280,35 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && !$isLocked) {
       display: block;
       font-size: 12px;
       font-weight: 700;
-      color: #334155;
+      color: #5D3D30;
       margin-bottom: 6px;
     }
     .field input {
       width: 100%;
       padding: 10px 14px;
-      border: 1.5px solid #cbd5e1;
+      border: 1.5px solid #DFD2C0;
       border-radius: 10px;
       font-size: 13px;
       font-family: inherit;
-      color: #0f172a;
+      color: #3A2B25;
+      background: #FAF8F5;
       transition: all 0.2s;
     }
     .field input:focus {
       outline: none;
-      border-color: #059669;
-      box-shadow: 0 0 0 3px rgba(5, 150, 105, 0.15);
+      border-color: #C18A3D;
+      background: #ffffff;
+      box-shadow: 0 0 0 3px rgba(193, 138, 61, 0.2);
     }
     .field small {
       display: block;
       font-size: 11px;
-      color: #64748b;
+      color: #955D3F;
       margin-top: 4px;
     }
     .btn-submit {
       width: 100%;
-      background: #093c23;
+      background: #314832;
       color: #ffffff;
       padding: 14px 24px;
       border: none;
@@ -278,15 +324,15 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && !$isLocked) {
       transition: background 0.2s, transform 0.1s;
     }
     .btn-submit:hover {
-      background: #052616;
+      background: #5D3D30;
     }
     .btn-submit:active {
       transform: scale(0.99);
     }
     .btn-portal {
       display: inline-block;
-      background: #093c23;
-      color: #ffffff;
+      background: #C18A3D;
+      color: #241914;
       padding: 12px 28px;
       border-radius: 12px;
       font-size: 14px;
@@ -317,8 +363,8 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && !$isLocked) {
     <?php if ($isLocked && $step !== 'done'): ?>
       <div class="locked-notice">
         <div class="locked-icon">🔒</div>
-        <h2 style="font-size: 20px; font-weight: 800; color: #0f172a; margin-bottom: 8px;">Installer Locked</h2>
-        <p style="font-size: 13px; color: #64748b; line-height: 1.6; max-width: 480px; margin: 0 auto 20px;">
+        <h2 style="font-size: 20px; font-weight: 800; color: #3A2B25; margin-bottom: 8px;">Installer Locked</h2>
+        <p style="font-size: 13px; color: #5D3D30; line-height: 1.6; max-width: 480px; margin: 0 auto 20px;">
           The installation wizard has been locked for security (lock file <code>api/installed.lock</code> exists). To re-run the installer, remove <code>api/installed.lock</code> via Hostinger File Manager.
         </p>
         <a href="/" class="btn-portal">Go to Rich-Mount Minerals Website &rarr;</a>
@@ -327,8 +373,8 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && !$isLocked) {
     <?php elseif ($step === 'done' || $success): ?>
       <div class="alert-success">
         <div style="font-size: 40px; margin-bottom: 8px;">🎉</div>
-        <h2 style="font-size: 20px; font-weight: 800; color: #166534; margin-bottom: 8px;">Installation Complete!</h2>
-        <p style="font-size: 13px; color: #15803d; line-height: 1.5; margin-bottom: 16px;">
+        <h2 style="font-size: 20px; font-weight: 800; color: #314832; margin-bottom: 8px;">Installation Complete!</h2>
+        <p style="font-size: 13px; color: #5D3D30; line-height: 1.5; margin-bottom: 16px;">
           MySQL tables created, production minerals catalog seeded, configuration written to <code>api/db_config.php</code>, and <code>api/installed.lock</code> generated.
         </p>
         <a href="/" class="btn-portal">Launch minerals.richexim.com &rarr;</a>

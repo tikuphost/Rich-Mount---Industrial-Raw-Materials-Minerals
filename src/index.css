@@ -1,6 +1,29 @@
 @import "tailwindcss";
 
+@theme {
+  --color-mineral-umber: #5D3D30;
+  --color-mineral-copper: #955D3F;
+  --color-mineral-gold: #C18A3D;
+  --color-mineral-olive: #665D2B;
+  --color-mineral-forest: #314832;
+  --color-mineral-espresso: #3A2B25;
+  --color-mineral-canvas: #FAF8F5;
+  --color-mineral-sand: #F3EDE4;
+  --color-mineral-border: #E4DACB;
+}
+
 @layer base {
+  :root {
+    --theme-umber: #5D3D30;
+    --theme-copper: #955D3F;
+    --theme-gold: #C18A3D;
+    --theme-olive: #665D2B;
+    --theme-forest: #314832;
+    --theme-espresso: #3A2B25;
+    --theme-canvas: #FAF8F5;
+    --theme-sand: #F3EDE4;
+  }
+
   html {
     scroll-behavior: smooth;
     font-family: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;

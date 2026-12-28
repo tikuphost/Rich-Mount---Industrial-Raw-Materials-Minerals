@@ -1,20 +1,32 @@
 import React, { useState, useEffect } from 'react';
-import { Send, CheckCircle2, AlertCircle, Calculator, FileCheck, Shield, Sparkles } from 'lucide-react';
-import { RFQEnquiry, ProductItem } from '../types';
+import { Send, CheckCircle2 } from 'lucide-react';
+import { RFQEnquiry, ProductItem, CompanyInfo, SiteSectionsConfig } from '../types';
+import { COMPANY_INFO } from '../data/initialData';
+import { INITIAL_SITE_SECTIONS } from '../data/siteSectionsData';
 
 interface RFQSectionProps {
   products: ProductItem[];
   prefilledProduct?: string;
   onEnquirySubmitted: (enquiry: RFQEnquiry) => void;
+  companyInfo?: CompanyInfo;
+  sectionData?: SiteSectionsConfig['rfq'];
 }
 
 export const RFQSection: React.FC<RFQSectionProps> = ({
   products,
   prefilledProduct,
-  onEnquirySubmitted
+  onEnquirySubmitted,
+  companyInfo,
+  sectionData
 }) => {
+  const info = companyInfo || COMPANY_INFO;
+  const cfg = sectionData || INITIAL_SITE_SECTIONS.rfq;
+  const whatsappDigits = info.whatsApp.replace(/[^0-9]/g, '') || '918105233700';
+  const enabledProducts = products.filter(p => p.isEnabled !== false);
+  const defaultProduct = prefilledProduct || enabledProducts[0]?.name || 'Iron Ore & Its Products';
+
   const [formData, setFormData] = useState({
-    product: prefilledProduct || 'Iron Ore & Its Products',
+    product: defaultProduct,
     requiredGrade: '',
     chemicalSpec: '',
     size: 'Lump (10 - 30 mm)',
@@ -75,73 +87,73 @@ export const RFQSection: React.FC<RFQSectionProps> = ({
   };
 
   return (
-    <section id="rfq" className="py-16 sm:py-24 bg-gradient-to-b from-white to-[#f0f7f2] relative">
+    <section id="rfq" className="py-16 sm:py-24 bg-gradient-to-b from-[#FAF8F5] to-[#F3EDE4] relative border-t border-[#E4DACB]/70">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         
         {/* Header */}
         <div className="text-center max-w-3xl mx-auto mb-12">
-          <div className="text-xs font-extrabold uppercase tracking-widest text-[#15803d] mb-2 flex items-center justify-center gap-1.5">
-            <span className="w-2 h-2 rounded-full bg-lime-500 animate-pulse" />
-            <span>COMMERCIAL DESK</span>
+          <div className="text-xs font-extrabold uppercase tracking-widest text-[#955D3F] mb-2 flex items-center justify-center gap-1.5">
+            <span className="w-2 h-2 rounded-full bg-[#C18A3D] animate-pulse" />
+            <span>{cfg.eyebrow}</span>
           </div>
 
-          <h2 className="text-3xl sm:text-4xl font-extrabold text-[#093c23] tracking-tight">
-            Request a Technical & Commercial Offer
+          <h2 className="text-3xl sm:text-4xl font-extrabold text-[#3A2B25] tracking-tight">
+            {cfg.heading}
           </h2>
-          <p className="text-slate-600 text-sm sm:text-base mt-2">
-            Submit your specific chemical thresholds, quantity, destination port, and delivery schedule. Our technical team responds within 24 business hours.
+          <p className="text-[#5D3D30]/80 text-sm sm:text-base mt-2">
+            {cfg.subtitle}
           </p>
         </div>
 
         {submittedId ? (
-          <div className="max-w-2xl mx-auto bg-white rounded-3xl p-8 sm:p-10 border border-emerald-200 shadow-xl text-center space-y-4 animate-fadeIn">
-            <div className="w-16 h-16 rounded-full bg-emerald-100 text-emerald-800 flex items-center justify-center mx-auto">
-              <CheckCircle2 className="w-10 h-10 text-emerald-600" />
+          <div className="max-w-2xl mx-auto bg-white rounded-3xl p-8 sm:p-10 border border-[#DFD2C0] shadow-xl text-center space-y-4 animate-fadeIn">
+            <div className="w-16 h-16 rounded-full bg-[#F3EDE4] text-[#314832] flex items-center justify-center mx-auto border border-[#DFD2C0]">
+              <CheckCircle2 className="w-10 h-10 text-[#314832]" />
             </div>
 
-            <h3 className="text-2xl font-extrabold text-[#093c23]">
+            <h3 className="text-2xl font-extrabold text-[#3A2B25]">
               Enquiry Submitted Successfully
             </h3>
 
-            <div className="bg-emerald-50 py-3 px-6 rounded-2xl inline-block border border-emerald-200">
-              <span className="text-xs text-slate-500 block uppercase font-bold">Your Reference Number</span>
-              <span className="text-lg font-mono font-bold text-[#093c23]">{submittedId}</span>
+            <div className="bg-[#FAF8F5] py-3 px-6 rounded-2xl inline-block border border-[#DFD2C0]">
+              <span className="text-xs text-[#955D3F] block uppercase font-bold">Your Reference Number</span>
+              <span className="text-lg font-mono font-bold text-[#3A2B25]">{submittedId}</span>
             </div>
 
-            <p className="text-slate-600 text-sm max-w-lg mx-auto leading-relaxed">
-              Thank you for your interest in <strong>{formData.product}</strong>. A copy of your specifications has been dispatched to our international sales team and recorded in our live inquiry dashboard.
+            <p className="text-[#5D3D30]/80 text-sm max-w-lg mx-auto leading-relaxed">
+              Thank you for your interest in <strong className="text-[#3A2B25]">{formData.product}</strong>. A copy of your specifications has been dispatched to our international sales team and recorded in our live inquiry dashboard.
             </p>
 
             <div className="pt-4 flex flex-col sm:flex-row items-center justify-center gap-3">
               <button
                 onClick={() => setSubmittedId(null)}
-                className="bg-[#093c23] hover:bg-[#062917] text-white text-xs font-bold px-6 py-3 rounded-full cursor-pointer transition-all"
+                className="bg-[#314832] hover:bg-[#5D3D30] text-white text-xs font-bold px-6 py-3 rounded-full cursor-pointer transition-all"
               >
                 Submit Another Specification
               </button>
 
               <a
-                href={`https://wa.me/918105233700?text=${encodeURIComponent(`Hello Rich-Mount, I just submitted RFQ ${submittedId} for ${formData.product} (${formData.quantity}). Please follow up.`)}`}
+                href={`https://wa.me/${whatsappDigits}?text=${encodeURIComponent(`Hello Rich-Mount, I just submitted RFQ ${submittedId} for ${formData.product} (${formData.quantity}). Please follow up.`)}`}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="bg-emerald-100 hover:bg-emerald-200 text-emerald-900 text-xs font-bold px-6 py-3 rounded-full transition-all"
+                className="bg-[#F3EDE4] hover:bg-[#EAE0D2] text-[#3A2B25] border border-[#DFD2C0] text-xs font-bold px-6 py-3 rounded-full transition-all"
               >
-                Fast-Track via WhatsApp (+91 8105233700)
+                Fast-Track via WhatsApp ({info.whatsApp})
               </a>
             </div>
           </div>
         ) : (
           <form 
             onSubmit={handleSubmit}
-            className="max-w-5xl mx-auto bg-white rounded-3xl p-6 sm:p-10 border border-slate-200 shadow-xl space-y-8"
+            className="max-w-5xl mx-auto bg-white rounded-3xl p-6 sm:p-10 border border-[#E4DACB] shadow-xl space-y-8"
           >
             {/* Step 1: Material & Technical Specs */}
             <div>
-              <div className="flex items-center gap-2 pb-3 border-b border-slate-100 mb-5">
-                <span className="w-6 h-6 rounded-full bg-[#093c23] text-lime-400 font-bold text-xs flex items-center justify-center">
+              <div className="flex items-center gap-2 pb-3 border-b border-[#E4DACB]/70 mb-5">
+                <span className="w-6 h-6 rounded-full bg-[#3A2B25] text-[#E0B46A] font-bold text-xs flex items-center justify-center">
                   1
                 </span>
-                <h3 className="text-base font-bold text-slate-900">
+                <h3 className="text-base font-bold text-[#3A2B25]">
                   Material & Technical Specifications
                 </h3>
               </div>
@@ -149,16 +161,16 @@ export const RFQSection: React.FC<RFQSectionProps> = ({
               <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5">
                 {/* Product */}
                 <div>
-                  <label className="block text-xs font-bold text-slate-700 uppercase mb-1.5">
+                  <label className="block text-xs font-bold text-[#5D3D30] uppercase mb-1.5">
                     Product *
                   </label>
                   <select
                     value={formData.product}
                     onChange={(e) => setFormData({ ...formData, product: e.target.value })}
-                    className="w-full bg-slate-50 border border-slate-300 rounded-xl p-2.5 text-xs font-semibold text-slate-900 focus:ring-2 focus:ring-emerald-600 focus:bg-white"
+                    className="w-full bg-[#FAF8F5] border border-[#DFD2C0] rounded-xl p-2.5 text-xs font-semibold text-[#3A2B25] focus:outline-hidden focus:ring-2 focus:ring-[#C18A3D] focus:bg-white"
                     required
                   >
-                    {products.map((p) => (
+                    {enabledProducts.map((p) => (
                       <option key={p.id} value={p.name}>
                         {p.name}
                       </option>
@@ -168,7 +180,7 @@ export const RFQSection: React.FC<RFQSectionProps> = ({
 
                 {/* Required Grade */}
                 <div>
-                  <label className="block text-xs font-bold text-slate-700 uppercase mb-1.5">
+                  <label className="block text-xs font-bold text-[#5D3D30] uppercase mb-1.5">
                     Required Grade
                   </label>
                   <input
@@ -176,13 +188,13 @@ export const RFQSection: React.FC<RFQSectionProps> = ({
                     placeholder="e.g. Fe 64.5% / SiO2 99.5% / Mn 44%"
                     value={formData.requiredGrade}
                     onChange={(e) => setFormData({ ...formData, requiredGrade: e.target.value })}
-                    className="w-full bg-slate-50 border border-slate-300 rounded-xl p-2.5 text-xs font-semibold text-slate-900 focus:ring-2 focus:ring-emerald-600 focus:bg-white"
+                    className="w-full bg-[#FAF8F5] border border-[#DFD2C0] rounded-xl p-2.5 text-xs font-semibold text-[#3A2B25] focus:outline-hidden focus:ring-2 focus:ring-[#C18A3D] focus:bg-white"
                   />
                 </div>
 
                 {/* Physical Size */}
                 <div>
-                  <label className="block text-xs font-bold text-slate-700 uppercase mb-1.5">
+                  <label className="block text-xs font-bold text-[#5D3D30] uppercase mb-1.5">
                     Physical Size / Sieve
                   </label>
                   <input
@@ -190,13 +202,13 @@ export const RFQSection: React.FC<RFQSectionProps> = ({
                     placeholder="e.g. Lumps 10-30mm / Fines -10mm / 200 Mesh"
                     value={formData.size}
                     onChange={(e) => setFormData({ ...formData, size: e.target.value })}
-                    className="w-full bg-slate-50 border border-slate-300 rounded-xl p-2.5 text-xs font-semibold text-slate-900 focus:ring-2 focus:ring-emerald-600 focus:bg-white"
+                    className="w-full bg-[#FAF8F5] border border-[#DFD2C0] rounded-xl p-2.5 text-xs font-semibold text-[#3A2B25] focus:outline-hidden focus:ring-2 focus:ring-[#C18A3D] focus:bg-white"
                   />
                 </div>
 
                 {/* Chemical Specification Details */}
                 <div className="sm:col-span-2 lg:col-span-3">
-                  <label className="block text-xs font-bold text-slate-700 uppercase mb-1.5">
+                  <label className="block text-xs font-bold text-[#5D3D30] uppercase mb-1.5">
                     Chemical Thresholds & Rejection Limits
                   </label>
                   <input
@@ -204,7 +216,7 @@ export const RFQSection: React.FC<RFQSectionProps> = ({
                     placeholder="e.g. Fe: 64% basis, SiO2: max 3.0%, Al2O3: max 2.5%, P: max 0.06%, Moisture: max 7%"
                     value={formData.chemicalSpec}
                     onChange={(e) => setFormData({ ...formData, chemicalSpec: e.target.value })}
-                    className="w-full bg-slate-50 border border-slate-300 rounded-xl p-2.5 text-xs font-semibold text-slate-900 focus:ring-2 focus:ring-emerald-600 focus:bg-white"
+                    className="w-full bg-[#FAF8F5] border border-[#DFD2C0] rounded-xl p-2.5 text-xs font-semibold text-[#3A2B25] focus:outline-hidden focus:ring-2 focus:ring-[#C18A3D] focus:bg-white"
                   />
                 </div>
               </div>
@@ -212,11 +224,11 @@ export const RFQSection: React.FC<RFQSectionProps> = ({
 
             {/* Step 2: Commercial & Shipping Logistics */}
             <div>
-              <div className="flex items-center gap-2 pb-3 border-b border-slate-100 mb-5">
-                <span className="w-6 h-6 rounded-full bg-[#093c23] text-lime-400 font-bold text-xs flex items-center justify-center">
+              <div className="flex items-center gap-2 pb-3 border-b border-[#E4DACB]/70 mb-5">
+                <span className="w-6 h-6 rounded-full bg-[#3A2B25] text-[#E0B46A] font-bold text-xs flex items-center justify-center">
                   2
                 </span>
-                <h3 className="text-base font-bold text-slate-900">
+                <h3 className="text-base font-bold text-[#3A2B25]">
                   Commercial & Shipping Logistics
                 </h3>
               </div>
@@ -224,7 +236,7 @@ export const RFQSection: React.FC<RFQSectionProps> = ({
               <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5">
                 {/* Quantity */}
                 <div>
-                  <label className="block text-xs font-bold text-slate-700 uppercase mb-1.5">
+                  <label className="block text-xs font-bold text-[#5D3D30] uppercase mb-1.5">
                     Quantity (Metric Tons) *
                   </label>
                   <input
@@ -232,20 +244,20 @@ export const RFQSection: React.FC<RFQSectionProps> = ({
                     placeholder="e.g. 5,000 MT / 55,000 MT"
                     value={formData.quantity}
                     onChange={(e) => setFormData({ ...formData, quantity: e.target.value })}
-                    className="w-full bg-slate-50 border border-slate-300 rounded-xl p-2.5 text-xs font-semibold text-slate-900 focus:ring-2 focus:ring-emerald-600 focus:bg-white"
+                    className="w-full bg-[#FAF8F5] border border-[#DFD2C0] rounded-xl p-2.5 text-xs font-semibold text-[#3A2B25] focus:outline-hidden focus:ring-2 focus:ring-[#C18A3D] focus:bg-white"
                     required
                   />
                 </div>
 
                 {/* Monthly Requirement */}
                 <div>
-                  <label className="block text-xs font-bold text-slate-700 uppercase mb-1.5">
+                  <label className="block text-xs font-bold text-[#5D3D30] uppercase mb-1.5">
                     Supply Program
                   </label>
                   <select
                     value={formData.monthlyRequirement}
                     onChange={(e) => setFormData({ ...formData, monthlyRequirement: e.target.value })}
-                    className="w-full bg-slate-50 border border-slate-300 rounded-xl p-2.5 text-xs font-semibold text-slate-900 focus:ring-2 focus:ring-emerald-600 focus:bg-white"
+                    className="w-full bg-[#FAF8F5] border border-[#DFD2C0] rounded-xl p-2.5 text-xs font-semibold text-[#3A2B25] focus:outline-hidden focus:ring-2 focus:ring-[#C18A3D] focus:bg-white"
                   >
                     <option value="Spot Cargo Trial">Spot Cargo Trial</option>
                     <option value="Monthly Contract (3 - 6 Months)">Monthly Contract (3 - 6 Months)</option>
@@ -255,7 +267,7 @@ export const RFQSection: React.FC<RFQSectionProps> = ({
 
                 {/* Destination Port */}
                 <div>
-                  <label className="block text-xs font-bold text-slate-700 uppercase mb-1.5">
+                  <label className="block text-xs font-bold text-[#5D3D30] uppercase mb-1.5">
                     Destination Port *
                   </label>
                   <input
@@ -263,14 +275,14 @@ export const RFQSection: React.FC<RFQSectionProps> = ({
                     placeholder="e.g. Jebel Ali, Qingdao, Chittagong, Rotterdam"
                     value={formData.destinationPort}
                     onChange={(e) => setFormData({ ...formData, destinationPort: e.target.value })}
-                    className="w-full bg-slate-50 border border-slate-300 rounded-xl p-2.5 text-xs font-semibold text-slate-900 focus:ring-2 focus:ring-emerald-600 focus:bg-white"
+                    className="w-full bg-[#FAF8F5] border border-[#DFD2C0] rounded-xl p-2.5 text-xs font-semibold text-[#3A2B25] focus:outline-hidden focus:ring-2 focus:ring-[#C18A3D] focus:bg-white"
                     required
                   />
                 </div>
 
                 {/* Shipment Terms */}
                 <div>
-                  <label className="block text-xs font-bold text-slate-700 uppercase mb-1.5">
+                  <label className="block text-xs font-bold text-[#5D3D30] uppercase mb-1.5">
                     Shipment Terms (Incoterms)
                   </label>
                   <div className="grid grid-cols-3 gap-2">
@@ -281,8 +293,8 @@ export const RFQSection: React.FC<RFQSectionProps> = ({
                         onClick={() => setFormData({ ...formData, shipmentTerms: term })}
                         className={`py-2 text-xs font-bold rounded-xl border transition-all cursor-pointer ${
                           formData.shipmentTerms === term
-                            ? 'bg-[#093c23] text-white border-[#093c23]'
-                            : 'bg-slate-50 text-slate-700 border-slate-200 hover:bg-slate-100'
+                            ? 'bg-[#314832] text-white border-[#314832]'
+                            : 'bg-[#FAF8F5] text-[#5D3D30] border-[#DFD2C0] hover:bg-[#F3EDE4]'
                         }`}
                       >
                         {term}
@@ -293,13 +305,13 @@ export const RFQSection: React.FC<RFQSectionProps> = ({
 
                 {/* Packing */}
                 <div>
-                  <label className="block text-xs font-bold text-slate-700 uppercase mb-1.5">
+                  <label className="block text-xs font-bold text-[#5D3D30] uppercase mb-1.5">
                     Packing Requirement
                   </label>
                   <select
                     value={formData.packingRequirement}
                     onChange={(e) => setFormData({ ...formData, packingRequirement: e.target.value })}
-                    className="w-full bg-slate-50 border border-slate-300 rounded-xl p-2.5 text-xs font-semibold text-slate-900 focus:ring-2 focus:ring-emerald-600 focus:bg-white"
+                    className="w-full bg-[#FAF8F5] border border-[#DFD2C0] rounded-xl p-2.5 text-xs font-semibold text-[#3A2B25] focus:outline-hidden focus:ring-2 focus:ring-[#C18A3D] focus:bg-white"
                   >
                     <option value="Loose Bulk in Vessel holds">Loose Bulk in Vessel holds</option>
                     <option value="1.0 - 1.4 MT Jumbo Bags">1.0 - 1.4 MT Jumbo Bags</option>
@@ -311,13 +323,13 @@ export const RFQSection: React.FC<RFQSectionProps> = ({
 
                 {/* Inspection */}
                 <div>
-                  <label className="block text-xs font-bold text-slate-700 uppercase mb-1.5">
+                  <label className="block text-xs font-bold text-[#5D3D30] uppercase mb-1.5">
                     Inspection Requirement
                   </label>
                   <select
                     value={formData.inspectionRequirement}
                     onChange={(e) => setFormData({ ...formData, inspectionRequirement: e.target.value })}
-                    className="w-full bg-slate-50 border border-slate-300 rounded-xl p-2.5 text-xs font-semibold text-slate-900 focus:ring-2 focus:ring-emerald-600 focus:bg-white"
+                    className="w-full bg-[#FAF8F5] border border-[#DFD2C0] rounded-xl p-2.5 text-xs font-semibold text-[#3A2B25] focus:outline-hidden focus:ring-2 focus:ring-[#C18A3D] focus:bg-white"
                   >
                     <option value="SGS Inspection at Loading Port">SGS Inspection at Loading Port</option>
                     <option value="Intertek Inspection">Intertek Inspection</option>
@@ -329,13 +341,13 @@ export const RFQSection: React.FC<RFQSectionProps> = ({
 
                 {/* Payment Terms */}
                 <div className="sm:col-span-2 lg:col-span-3">
-                  <label className="block text-xs font-bold text-slate-700 uppercase mb-1.5">
+                  <label className="block text-xs font-bold text-[#5D3D30] uppercase mb-1.5">
                     Proposed Payment Terms
                   </label>
                   <select
                     value={formData.paymentTerms}
                     onChange={(e) => setFormData({ ...formData, paymentTerms: e.target.value })}
-                    className="w-full bg-slate-50 border border-slate-300 rounded-xl p-2.5 text-xs font-semibold text-slate-900 focus:ring-2 focus:ring-emerald-600 focus:bg-white"
+                    className="w-full bg-[#FAF8F5] border border-[#DFD2C0] rounded-xl p-2.5 text-xs font-semibold text-[#3A2B25] focus:outline-hidden focus:ring-2 focus:ring-[#C18A3D] focus:bg-white"
                   >
                     <option value="100% Irrevocable LC at sight from Top 25 Prime Bank">100% Irrevocable LC at sight from Top 25 Prime Bank</option>
                     <option value="30% Advance TT, 70% against B/L and Inspection copy">30% Advance TT, 70% against B/L and Inspection copy</option>
@@ -348,18 +360,18 @@ export const RFQSection: React.FC<RFQSectionProps> = ({
 
             {/* Step 3: Buyer Details */}
             <div>
-              <div className="flex items-center gap-2 pb-3 border-b border-slate-100 mb-5">
-                <span className="w-6 h-6 rounded-full bg-[#093c23] text-lime-400 font-bold text-xs flex items-center justify-center">
+              <div className="flex items-center gap-2 pb-3 border-b border-[#E4DACB]/70 mb-5">
+                <span className="w-6 h-6 rounded-full bg-[#3A2B25] text-[#E0B46A] font-bold text-xs flex items-center justify-center">
                   3
                 </span>
-                <h3 className="text-base font-bold text-slate-900">
+                <h3 className="text-base font-bold text-[#3A2B25]">
                   Buyer Information & Notes
                 </h3>
               </div>
 
               <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
                 <div>
-                  <label className="block text-xs font-bold text-slate-700 uppercase mb-1.5">
+                  <label className="block text-xs font-bold text-[#5D3D30] uppercase mb-1.5">
                     Contact Name *
                   </label>
                   <input
@@ -367,13 +379,13 @@ export const RFQSection: React.FC<RFQSectionProps> = ({
                     placeholder="Full Name"
                     value={formData.buyerName}
                     onChange={(e) => setFormData({ ...formData, buyerName: e.target.value })}
-                    className="w-full bg-slate-50 border border-slate-300 rounded-xl p-2.5 text-xs font-semibold text-slate-900 focus:ring-2 focus:ring-emerald-600 focus:bg-white"
+                    className="w-full bg-[#FAF8F5] border border-[#DFD2C0] rounded-xl p-2.5 text-xs font-semibold text-[#3A2B25] focus:outline-hidden focus:ring-2 focus:ring-[#C18A3D] focus:bg-white"
                     required
                   />
                 </div>
 
                 <div>
-                  <label className="block text-xs font-bold text-slate-700 uppercase mb-1.5">
+                  <label className="block text-xs font-bold text-[#5D3D30] uppercase mb-1.5">
                     Company Name *
                   </label>
                   <input
@@ -381,13 +393,13 @@ export const RFQSection: React.FC<RFQSectionProps> = ({
                     placeholder="Company / Steel Plant"
                     value={formData.companyName}
                     onChange={(e) => setFormData({ ...formData, companyName: e.target.value })}
-                    className="w-full bg-slate-50 border border-slate-300 rounded-xl p-2.5 text-xs font-semibold text-slate-900 focus:ring-2 focus:ring-emerald-600 focus:bg-white"
+                    className="w-full bg-[#FAF8F5] border border-[#DFD2C0] rounded-xl p-2.5 text-xs font-semibold text-[#3A2B25] focus:outline-hidden focus:ring-2 focus:ring-[#C18A3D] focus:bg-white"
                     required
                   />
                 </div>
 
                 <div>
-                  <label className="block text-xs font-bold text-slate-700 uppercase mb-1.5">
+                  <label className="block text-xs font-bold text-[#5D3D30] uppercase mb-1.5">
                     Email Address *
                   </label>
                   <input
@@ -395,13 +407,13 @@ export const RFQSection: React.FC<RFQSectionProps> = ({
                     placeholder="procurement@company.com"
                     value={formData.email}
                     onChange={(e) => setFormData({ ...formData, email: e.target.value })}
-                    className="w-full bg-slate-50 border border-slate-300 rounded-xl p-2.5 text-xs font-semibold text-slate-900 focus:ring-2 focus:ring-emerald-600 focus:bg-white"
+                    className="w-full bg-[#FAF8F5] border border-[#DFD2C0] rounded-xl p-2.5 text-xs font-semibold text-[#3A2B25] focus:outline-hidden focus:ring-2 focus:ring-[#C18A3D] focus:bg-white"
                     required
                   />
                 </div>
 
                 <div>
-                  <label className="block text-xs font-bold text-slate-700 uppercase mb-1.5">
+                  <label className="block text-xs font-bold text-[#5D3D30] uppercase mb-1.5">
                     Phone / WhatsApp *
                   </label>
                   <input
@@ -409,13 +421,13 @@ export const RFQSection: React.FC<RFQSectionProps> = ({
                     placeholder="+Country Code & Number"
                     value={formData.phone}
                     onChange={(e) => setFormData({ ...formData, phone: e.target.value })}
-                    className="w-full bg-slate-50 border border-slate-300 rounded-xl p-2.5 text-xs font-semibold text-slate-900 focus:ring-2 focus:ring-emerald-600 focus:bg-white"
+                    className="w-full bg-[#FAF8F5] border border-[#DFD2C0] rounded-xl p-2.5 text-xs font-semibold text-[#3A2B25] focus:outline-hidden focus:ring-2 focus:ring-[#C18A3D] focus:bg-white"
                     required
                   />
                 </div>
 
                 <div className="sm:col-span-2 lg:col-span-4">
-                  <label className="block text-xs font-bold text-slate-700 uppercase mb-1.5">
+                  <label className="block text-xs font-bold text-[#5D3D30] uppercase mb-1.5">
                     Additional Instructions / Laycan Timeline
                   </label>
                   <textarea
@@ -423,29 +435,29 @@ export const RFQSection: React.FC<RFQSectionProps> = ({
                     placeholder="Specific moisture ceiling, delivery laycan preference, target price expectations, or laboratory sampling requirements..."
                     value={formData.notes}
                     onChange={(e) => setFormData({ ...formData, notes: e.target.value })}
-                    className="w-full bg-slate-50 border border-slate-300 rounded-xl p-2.5 text-xs font-medium text-slate-900 focus:ring-2 focus:ring-emerald-600 focus:bg-white"
+                    className="w-full bg-[#FAF8F5] border border-[#DFD2C0] rounded-xl p-2.5 text-xs font-medium text-[#3A2B25] focus:outline-hidden focus:ring-2 focus:ring-[#C18A3D] focus:bg-white"
                   />
                 </div>
               </div>
             </div>
 
             {/* Submit Action */}
-            <div className="pt-4 border-t border-slate-100 flex flex-col sm:flex-row items-center justify-between gap-4">
-              <div className="text-xs text-slate-500">
+            <div className="pt-4 border-t border-[#E4DACB]/70 flex flex-col sm:flex-row items-center justify-between gap-4">
+              <div className="text-xs text-[#5D3D30]/75">
                 All inquiries are treated under strict commercial confidentiality and recorded in our live export desk.
               </div>
 
               <button
                 type="submit"
                 disabled={submitting}
-                className="w-full sm:w-auto inline-flex items-center justify-center gap-2 bg-[#093c23] hover:bg-[#062917] text-white font-bold text-sm px-8 py-3.5 rounded-full shadow-md hover:shadow-lg transition-all cursor-pointer disabled:opacity-50"
+                className="w-full sm:w-auto inline-flex items-center justify-center gap-2 bg-[#C18A3D] hover:bg-[#955D3F] text-[#241914] hover:text-white font-bold text-sm px-8 py-3.5 rounded-full shadow-md hover:shadow-lg transition-all cursor-pointer disabled:opacity-50"
               >
                 {submitting ? (
                   <span>Processing Specifications...</span>
                 ) : (
                   <>
                     <span>Submit Enquiry</span>
-                    <Send className="w-4 h-4 text-lime-400" />
+                    <Send className="w-4 h-4" />
                   </>
                 )}
               </button>

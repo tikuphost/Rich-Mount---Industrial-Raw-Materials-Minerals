@@ -1,9 +1,10 @@
 # =====================================================================
-# RICHMOUNT MINERALS - Uploads Directory Apache Security Policy
-# Prevent PHP and script execution inside uploads folder
+# RICHMOUNT MINERALS - Uploads Directory Apache / LiteSpeed Security Policy
+# Prevents script execution while ensuring uploaded images load fast (HTTP 200)
 # =====================================================================
 
-# Disable script execution engines
+Options -Indexes
+
 <IfModule mod_php.c>
     php_flag engine off
 </IfModule>
@@ -14,13 +15,14 @@
     php_flag engine off
 </IfModule>
 
-# Force default static file handler for all files
-SetHandler default-handler
-
-# Deny access to any script or executable file types
-<FilesMatch "\.(php|phtml|php3|php4|php5|php7|php8|phar|sh|bash|pl|py|cgi|exe|htaccess)$">
+# Block any executable or script files from ever being served
+<FilesMatch "\.(php|php[0-9]|phtml|phar|sh|bash|pl|py|cgi|exe|htaccess|htpasswd)$">
     Require all denied
 </FilesMatch>
 
-# Prevent directory listing
-Options -Indexes -ExecCGI
+<IfModule mod_headers.c>
+    Header set X-Content-Type-Options "nosniff"
+    <FilesMatch "\.(png|jpe?g|webp|gif|svg|ico|avif)$">
+        Header set Cache-Control "public, max-age=2592000"
+    </FilesMatch>
+</IfModule>
