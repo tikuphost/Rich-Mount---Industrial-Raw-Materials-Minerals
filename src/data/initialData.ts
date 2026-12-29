@@ -12,8 +12,10 @@ export const COMPANY_INFO: CompanyInfo = {
   whatsApp: '+91 8105233700',
   emergencyContact: '+91 8971482255',
   logo: {
-    sourceType: 'preset',
+    sourceType: 'upload',
     presetId: 'mountain',
+    imageUrl: '/assets/aistudio/Ornate_Golden_Baroque_Letter_R_6a88bb08.png',
+    darkImageUrl: '/assets/aistudio/Ornate_Golden_Baroque_Letter_R_6a88bb08.png',
     height: 48,
     brandName: 'RICH-MOUNT',
     brandSubline: 'METALLIC & ALLIED EXPORTERS',

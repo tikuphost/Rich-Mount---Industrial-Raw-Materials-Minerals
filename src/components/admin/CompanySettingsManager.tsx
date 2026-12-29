@@ -331,7 +331,7 @@ export const CompanySettingsManager: React.FC<CompanySettingsManagerProps> = ({
             <div className="space-y-3">
               <div>
                 <label className="block text-xs font-semibold text-[#5D3D30] mb-1.5">
-                  Biomass Production Facility Address (Karnataka)
+                  Biomass Production Facility Address (Davanagere, Karnataka)
                 </label>
                 <textarea
                   rows={3}
@@ -364,6 +364,114 @@ export const CompanySettingsManager: React.FC<CompanySettingsManagerProps> = ({
             </div>
           </div>
 
+          {/* Second Production Facility (RICHMOUNT KOTTAYAM, Kerala) */}
+          {(() => {
+            const kerala = {
+              ...INITIAL_SITE_SECTIONS.contact.keralaFacility!,
+              ...(contactForm.keralaFacility || {})
+            };
+            const updateKerala = (
+              patch: Partial<NonNullable<SiteSectionsConfig['contact']['keralaFacility']>>
+            ) =>
+              setContactForm({
+                ...contactForm,
+                keralaFacility: { ...kerala, ...patch }
+              });
+
+            return (
+              <div className="pt-5 border-t border-[#E4DACB] space-y-4">
+                <div className="flex flex-wrap items-center justify-between gap-2">
+                  <div>
+                    <h4 className="text-xs font-bold uppercase tracking-wide text-[#314832]">
+                      Second Production Facility — RICHMOUNT KOTTAYAM (Kerala)
+                    </h4>
+                    <p className="text-[11px] text-[#5D3D30]/75">
+                      Displayed as a production facility card in Contact &amp; Facilities with Google Maps directions.
+                    </p>
+                  </div>
+                  <label className="inline-flex items-center gap-2 text-xs font-semibold text-[#3A2B25] cursor-pointer">
+                    <input
+                      type="checkbox"
+                      checked={kerala.isEnabled !== false}
+                      onChange={(e) => updateKerala({ isEnabled: e.target.checked })}
+                      className="w-4 h-4 accent-[#314832]"
+                    />
+                    <span>Show Facility Card</span>
+                  </label>
+                </div>
+
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                  <div>
+                    <label className="block text-xs font-semibold text-[#5D3D30] mb-1.5">
+                      Facility Name
+                    </label>
+                    <input
+                      type="text"
+                      value={kerala.name}
+                      onChange={(e) => updateKerala({ name: e.target.value })}
+                      className="w-full bg-white border border-[#DFD2C0] rounded-lg px-3.5 py-2 text-xs font-semibold text-[#3A2B25] focus:outline-hidden focus:ring-2 focus:ring-[#C18A3D]"
+                    />
+                  </div>
+                  <div>
+                    <label className="block text-xs font-semibold text-[#5D3D30] mb-1.5">
+                      Facility Label / Subtitle
+                    </label>
+                    <input
+                      type="text"
+                      value={kerala.badge}
+                      onChange={(e) => updateKerala({ badge: e.target.value })}
+                      className="w-full bg-white border border-[#DFD2C0] rounded-lg px-3.5 py-2 text-xs text-[#3A2B25] focus:outline-hidden focus:ring-2 focus:ring-[#C18A3D]"
+                    />
+                  </div>
+                  <div>
+                    <label className="block text-xs font-semibold text-[#5D3D30] mb-1.5">
+                      Unit Heading
+                    </label>
+                    <input
+                      type="text"
+                      value={kerala.unitTitle}
+                      onChange={(e) => updateKerala({ unitTitle: e.target.value })}
+                      className="w-full bg-white border border-[#DFD2C0] rounded-lg px-3.5 py-2 text-xs text-[#3A2B25] focus:outline-hidden focus:ring-2 focus:ring-[#C18A3D]"
+                    />
+                  </div>
+                  <div>
+                    <label className="block text-xs font-semibold text-[#5D3D30] mb-1.5">
+                      GPS Coordinates
+                    </label>
+                    <input
+                      type="text"
+                      value={kerala.gpsLabel}
+                      onChange={(e) => updateKerala({ gpsLabel: e.target.value })}
+                      className="w-full bg-white border border-[#DFD2C0] rounded-lg px-3.5 py-2 text-xs font-mono text-[#3A2B25] focus:outline-hidden focus:ring-2 focus:ring-[#C18A3D]"
+                    />
+                  </div>
+                  <div>
+                    <label className="block text-xs font-semibold text-[#5D3D30] mb-1.5">
+                      Kottayam Facility Address
+                    </label>
+                    <textarea
+                      rows={2}
+                      value={kerala.address}
+                      onChange={(e) => updateKerala({ address: e.target.value })}
+                      className="w-full bg-white border border-[#DFD2C0] rounded-lg px-3.5 py-2 text-xs leading-relaxed text-[#3A2B25] focus:outline-hidden focus:ring-2 focus:ring-[#C18A3D]"
+                    />
+                  </div>
+                  <div>
+                    <label className="block text-xs font-semibold text-[#5D3D30] mb-1.5">
+                      Kottayam Facility Google Maps Link
+                    </label>
+                    <input
+                      type="url"
+                      value={kerala.mapUrl}
+                      onChange={(e) => updateKerala({ mapUrl: e.target.value })}
+                      className="w-full bg-white border border-[#DFD2C0] rounded-lg px-3.5 py-2 text-xs text-[#3A2B25] focus:outline-hidden focus:ring-2 focus:ring-[#C18A3D]"
+                    />
+                  </div>
+                </div>
+              </div>
+            );
+          })()}
+
           <div className="space-y-5 pt-4 border-t border-[#E4DACB]">
             <MediaPicker
               label="Registered Head Office Card Photo"
@@ -373,9 +481,28 @@ export const CompanySettingsManager: React.FC<CompanySettingsManagerProps> = ({
               onAssetUploaded={onAssetUploaded}
             />
             <MediaPicker
-              label="Biomass Production Facility Card Photo"
+              label="Biomass Production Facility Card Photo (Karnataka)"
               value={contactForm.biomassFacilityImage}
               onChange={(url) => setContactForm({ ...contactForm, biomassFacilityImage: url })}
+              mediaAssets={mediaAssets}
+              onAssetUploaded={onAssetUploaded}
+            />
+            <MediaPicker
+              label="RICHMOUNT KOTTAYAM Facility Card Photo (Kerala)"
+              value={
+                contactForm.keralaFacility?.image ||
+                INITIAL_SITE_SECTIONS.contact.keralaFacility!.image
+              }
+              onChange={(url) =>
+                setContactForm({
+                  ...contactForm,
+                  keralaFacility: {
+                    ...INITIAL_SITE_SECTIONS.contact.keralaFacility!,
+                    ...(contactForm.keralaFacility || {}),
+                    image: url
+                  }
+                })
+              }
               mediaAssets={mediaAssets}
               onAssetUploaded={onAssetUploaded}
             />

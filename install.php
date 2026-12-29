@@ -163,6 +163,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && !$isLocked) {
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Installation Wizard - Rich-Mount Minerals & Allied Exporters</title>
+  <link rel="icon" type="image/png" href="/assets/aistudio/Ornate_Golden_Baroque_Letter_R_6a88bb08.png">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Space+Grotesk:wght@600;700&display=swap" rel="stylesheet">
@@ -354,8 +355,13 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && !$isLocked) {
 
 <div class="install-card">
   <div class="header">
-    <div class="badge">Hostinger Deployment Wizard</div>
-    <h1 class="title">Rich-Mount Minerals Production Setup</h1>
+    <div style="display:flex;align-items:center;gap:14px;margin-bottom:10px;">
+      <img src="/assets/aistudio/Ornate_Golden_Baroque_Letter_R_6a88bb08.png" alt="Rich-Mount Logo" style="height:52px;width:auto;object-fit:contain;filter:drop-shadow(0 2px 6px rgba(0,0,0,0.45));">
+      <div>
+        <div class="badge" style="margin-bottom:6px;">Hostinger Deployment Wizard</div>
+        <h1 class="title">Rich-Mount Minerals Production Setup</h1>
+      </div>
+    </div>
     <p class="subtitle">Deploying to <strong>https://minerals.richexim.com/</strong> with MySQL 8.0+ & PHP 8.1+</p>
   </div>
 

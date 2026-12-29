@@ -57,6 +57,7 @@ export const INITIAL_SOCIAL_LINKS: SocialLinkItem[] = [
 ];
 
 export const INITIAL_MEDIA_ASSETS: MediaAsset[] = [
+  { id: 'img-logo-official', title: 'Rich-Mount Official Gold R Logo', url: '/assets/aistudio/Ornate_Golden_Baroque_Letter_R_6a88bb08.png', category: 'Brand Logo' },
   { id: 'img-1', title: 'Iron Ore Quarry', url: '/assets/images/hero-iron-ore-quarry.jpg', category: 'Hero & Ores' },
   { id: 'img-2', title: 'Maritime Export Port', url: '/assets/images/hero-maritime-export-port.jpg', category: 'Hero & Logistics' },
   { id: 'img-3', title: 'Steelworks & Smelting', url: '/assets/images/hero-steel-metallurgy.jpg', category: 'Hero & Metallurgy' },
@@ -387,9 +388,20 @@ export const INITIAL_SITE_SECTIONS: SiteSectionsConfig = {
     eyebrow: 'CONNECT WITH OUR GLOBAL EXPORT DESK',
     heading: 'Registered Offices & Production Facilities',
     subtitle:
-      'Reach our administrative headquarters in Kerala or our heavy biomass production unit in Karnataka.',
+      'Reach our administrative headquarters in Alleppey, Kerala, our production facility in Kottayam, Kerala, or our biomass production unit in Davanagere, Karnataka.',
     headOfficeImage: '/assets/images/hero-maritime-export-port.jpg',
-    biomassFacilityImage: '/assets/images/industrial-biomass-pellets.jpg'
+    biomassFacilityImage: '/assets/images/industrial-biomass-pellets.jpg',
+    keralaFacility: {
+      isEnabled: true,
+      name: 'RICHMOUNT KOTTAYAM',
+      badge: 'Production Facility II · Kottayam, Kerala',
+      unitTitle: 'Kerala Industrial Processing & Production Unit',
+      address: 'RICHMOUNT KOTTAYAM, Kottayam District, Kerala, India',
+      state: 'Kerala, India',
+      gpsLabel: '9.642009, 76.496506',
+      mapUrl: 'https://maps.google.com/?q=9.642009,76.496506',
+      image: '/assets/images/mineral-high-purity-quartz.jpg'
+    }
   },
   socialMedia: {
     isEnabled: true,

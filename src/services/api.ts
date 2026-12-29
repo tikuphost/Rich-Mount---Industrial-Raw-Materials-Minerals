@@ -78,8 +78,22 @@ function mergeSections(
   (Object.keys(INITIAL_SITE_SECTIONS) as (keyof SiteSectionsConfig)[]).forEach((key) => {
     const base = INITIAL_SITE_SECTIONS[key];
     const override = (incoming as any)[key];
-    merged[key] =
-      override && typeof override === 'object' ? { ...base, ...override } : base;
+    if (key === 'contact' && override && typeof override === 'object') {
+      const baseContact = INITIAL_SITE_SECTIONS.contact;
+      merged[key] = {
+        ...baseContact,
+        ...override,
+        keralaFacility: {
+          ...baseContact.keralaFacility,
+          ...(override.keralaFacility && typeof override.keralaFacility === 'object'
+            ? override.keralaFacility
+            : {})
+        }
+      };
+    } else {
+      merged[key] =
+        override && typeof override === 'object' ? { ...base, ...override } : base;
+    }
   });
   return merged as SiteSectionsConfig;
 }
@@ -167,8 +181,19 @@ export async function fetchSiteContent(): Promise<{
   }
 
   const cached = readLocalCache();
+  const cachedCompanyInfo = cached.companyInfo
+    ? {
+        ...cached.companyInfo,
+        logo:
+          cached.companyInfo.logo &&
+          cached.companyInfo.logo.sourceType === 'preset' &&
+          !cached.companyInfo.logo.imageUrl
+            ? COMPANY_INFO.logo
+            : cached.companyInfo.logo || COMPANY_INFO.logo
+      }
+    : COMPANY_INFO;
   return {
-    companyInfo: cached.companyInfo || COMPANY_INFO,
+    companyInfo: cachedCompanyInfo,
     products:
       Array.isArray(cached.products) && cached.products.length > 0
         ? cached.products
@@ -737,19 +762,29 @@ export async function uploadMediaFile(
   }
 
   if (!attempt.contentType.includes('application/json')) {
-    // Static Vite/GitHub Pages preview returns HTML/404 for /api/media.php
-    if (attempt.status === 404 || attempt.status === 405 || attempt.status === 200) {
-      return {
-        success: false,
-        offline: true,
-        message: 'Running in local preview without PHP upload server.'
-      };
-    }
+    const trimmedBody = attempt.bodyText.trimStart();
+    const isStaticNonPhpHost =
+      attempt.status === 404 ||
+      attempt.status === 405 ||
+      attempt.status === 501 ||
+      attempt.status === 200 ||
+      trimmedBody.startsWith('<?php') ||
+      trimmedBody.startsWith('<!doctype') ||
+      trimmedBody.startsWith('<!DOCTYPE') ||
+      trimmedBody.startsWith('<html');
+
     if (attempt.status === 413) {
       return {
         success: false,
         offline: false,
         message: 'Image is larger than the server upload limit. Try a smaller image.'
+      };
+    }
+    if (isStaticNonPhpHost) {
+      return {
+        success: false,
+        offline: true,
+        message: 'Running in local preview without PHP upload server.'
       };
     }
     return {

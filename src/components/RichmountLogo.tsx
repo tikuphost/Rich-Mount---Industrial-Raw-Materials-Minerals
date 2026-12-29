@@ -1,5 +1,8 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import { LogoConfig } from '../types';
+import { resolveAssetSrc } from './SafeImage';
+
+export const OFFICIAL_LOGO_URL = '/assets/aistudio/Ornate_Golden_Baroque_Letter_R_6a88bb08.png';
 
 interface RichmountLogoProps {
   config?: LogoConfig;
@@ -14,17 +17,25 @@ export const RichmountLogo: React.FC<RichmountLogoProps> = ({
   className = '',
   customHeight
 }) => {
-  const [imageError, setImageError] = useState(false);
-
-  const height = customHeight || config?.height || 46;
+  const height = customHeight || config?.height || 48;
   const isDark = variant === 'dark';
   const brandName = config?.brandName || 'RICH-MOUNT';
   const brandSubline = config?.brandSubline || 'METALLIC & ALLIED EXPORTERS';
   const showText = config?.showText ?? true;
-  const sourceType = config?.sourceType || 'preset';
+  const sourceType = config?.sourceType || 'upload';
   const presetId = config?.presetId || 'mountain';
 
-  // Render Preset 1: Geometric Metallic Mountain & Ingot Facets (The Primary Richmount Logo)
+  const rawActiveImg =
+    (isDark && config?.darkImageUrl) || config?.imageUrl || OFFICIAL_LOGO_URL;
+  const resolvedImg = resolveAssetSrc(rawActiveImg);
+
+  const [imageError, setImageError] = useState(false);
+
+  useEffect(() => {
+    setImageError(false);
+  }, [resolvedImg]);
+
+  // Render Preset 1: Geometric Metallic Mountain & Ingot Facets
   const renderMountainPreset = () => (
     <svg 
       height={height} 
@@ -52,7 +63,6 @@ export const RichmountLogo: React.FC<RichmountLogoProps> = ({
         </linearGradient>
       </defs>
 
-      {/* Outer subtle shield / base glow */}
       <rect 
         x="2" 
         y="2" 
@@ -63,46 +73,12 @@ export const RichmountLogo: React.FC<RichmountLogoProps> = ({
         stroke={isDark ? "rgba(193, 138, 61, 0.55)" : "#DFD2C0"} 
         strokeWidth="1.5"
       />
-
-      {/* Left Mountain Ridge - Mineral Peak */}
-      <polygon 
-        points="27,10 13,38 27,38" 
-        fill="url(#rm-grad-1)" 
-      />
-
-      {/* Right Mountain Ridge - Metallurgical Peak */}
-      <polygon 
-        points="27,10 41,38 27,38" 
-        fill="url(#rm-grad-2)" 
-      />
-
-      {/* Inner Central Ingot Crest (Rich Mineral Core) */}
-      <polygon 
-        points="27,10 21,38 33,38" 
-        fill="url(#rm-grad-3)" 
-        opacity="0.92"
-      />
-
-      {/* Front Foreground Diamond / Crystal Cut */}
-      <polygon 
-        points="27,24 35,38 27,44 19,38" 
-        fill={isDark ? "#FAF8F5" : "#ffffff"} 
-        opacity="0.95"
-      />
-      <polygon 
-        points="27,27 32,38 27,42 22,38" 
-        fill="url(#rm-gold)" 
-      />
-
-      {/* Base Foundation Bar (Export Stability) */}
-      <rect 
-        x="13" 
-        y="41" 
-        width="28" 
-        height="3" 
-        rx="1.5" 
-        fill={isDark ? "#C18A3D" : "#314832"} 
-      />
+      <polygon points="27,10 13,38 27,38" fill="url(#rm-grad-1)" />
+      <polygon points="27,10 41,38 27,38" fill="url(#rm-grad-2)" />
+      <polygon points="27,10 21,38 33,38" fill="url(#rm-grad-3)" opacity="0.92" />
+      <polygon points="27,24 35,38 27,44 19,38" fill={isDark ? "#FAF8F5" : "#ffffff"} opacity="0.95" />
+      <polygon points="27,27 32,38 27,42 22,38" fill="url(#rm-gold)" />
+      <rect x="13" y="41" width="28" height="3" rx="1.5" fill={isDark ? "#C18A3D" : "#314832"} />
     </svg>
   );
 
@@ -121,19 +97,13 @@ export const RichmountLogo: React.FC<RichmountLogoProps> = ({
           <stop offset="100%" stopColor="#314832" />
         </linearGradient>
       </defs>
-      {/* Hexagonal Shield */}
       <polygon 
         points="27,4 47,15 47,39 27,50 7,39 7,15" 
         fill={isDark ? "#5D3D30" : "#F3EDE4"}
         stroke={isDark ? "#C18A3D" : "#314832"}
         strokeWidth="2"
       />
-      {/* Inner Diamond / Crystal */}
-      <polygon 
-        points="27,14 39,27 27,40 15,27" 
-        fill="url(#shield-grad)" 
-      />
-      {/* Stylized M & R crossing facets */}
+      <polygon points="27,14 39,27 27,40 15,27" fill="url(#shield-grad)" />
       <path 
         d="M20 27L27 18L34 27M27 18V36M18 36H36" 
         stroke={isDark ? "#E0B46A" : "#ffffff"} 
@@ -161,37 +131,16 @@ export const RichmountLogo: React.FC<RichmountLogoProps> = ({
         rx="10" 
         fill={isDark ? "#314832" : "#3A2B25"} 
         stroke={isDark ? "#C18A3D" : "#955D3F"} 
-        strokeWidth="2" 
+        strokeWidth="2"
       />
-      <text 
-        x="13" 
-        y="36" 
-        fontFamily="system-ui, -apple-system, sans-serif" 
-        fontWeight="900" 
-        fontSize="24" 
-        fill="#ffffff"
-        letterSpacing="-1"
-      >
-        R
-      </text>
-      <text 
-        x="28" 
-        y="36" 
-        fontFamily="system-ui, -apple-system, sans-serif" 
-        fontWeight="900" 
-        fontSize="24" 
-        fill="#C18A3D"
-        letterSpacing="-1"
-      >
-        M
-      </text>
+      <text x="13" y="36" fontFamily="system-ui, -apple-system, sans-serif" fontWeight="900" fontSize="24" fill="#ffffff" letterSpacing="-1">R</text>
+      <text x="28" y="36" fontFamily="system-ui, -apple-system, sans-serif" fontWeight="900" fontSize="24" fill="#C18A3D" letterSpacing="-1">M</text>
       <circle cx="43" cy="15" r="3" fill="#955D3F" />
     </svg>
   );
 
   // Determine Emblem / Graphic to render
   const renderGraphic = () => {
-    // If raw SVG was provided
     if (sourceType === 'svg' && config?.svgCode) {
       return (
         <div 
@@ -202,27 +151,28 @@ export const RichmountLogo: React.FC<RichmountLogoProps> = ({
       );
     }
 
-    // If an uploaded image or image URL is used
-    if ((sourceType === 'upload' || sourceType === 'url') && !imageError) {
-      const activeImg = (isDark && config?.darkImageUrl) ? config.darkImageUrl : config?.imageUrl;
-      if (activeImg) {
-        return (
-          <img 
-            src={activeImg} 
-            alt={brandName}
-            onError={() => setImageError(true)}
-            className="shrink-0 object-contain transition-transform group-hover:scale-105 duration-200"
-            style={{ 
-              height: `${height}px`, 
-              maxHeight: `${height}px`,
-              maxWidth: showText ? '140px' : '220px'
-            }}
-          />
-        );
-      }
+    if ((sourceType === 'upload' || sourceType === 'url') && !imageError && resolvedImg) {
+      return (
+        <img 
+          src={resolvedImg} 
+          alt={brandName}
+          decoding="async"
+          referrerPolicy="no-referrer"
+          onError={() => setImageError(true)}
+          className={`shrink-0 object-contain transition-transform group-hover:scale-105 duration-200 ${
+            isDark
+              ? 'drop-shadow-[0_2px_6px_rgba(0,0,0,0.45)]'
+              : 'drop-shadow-[0_1px_2px_rgba(58,43,37,0.22)]'
+          }`}
+          style={{ 
+            height: `${height}px`, 
+            maxHeight: `${height}px`,
+            maxWidth: showText ? '140px' : '220px'
+          }}
+        />
+      );
     }
 
-    // Default to presets
     if (presetId === 'shield') return renderShieldPreset();
     if (presetId === 'monogram') return renderMonogramPreset();
     return renderMountainPreset();

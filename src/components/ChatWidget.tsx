@@ -3,7 +3,6 @@ import {
   MessageSquare,
   X,
   Send,
-  Bot,
   ExternalLink,
   UserCheck,
   User,
@@ -13,6 +12,8 @@ import {
 import { ChatMessage, CompanyInfo, SiteSectionsConfig } from '../types';
 import { COMPANY_INFO } from '../data/initialData';
 import { INITIAL_SITE_SECTIONS } from '../data/siteSectionsData';
+import { OFFICIAL_LOGO_URL } from './RichmountLogo';
+import { resolveAssetSrc } from './SafeImage';
 import {
   CHAT_UPDATED_EVENT,
   sendVisitorChatToApi,
@@ -449,7 +450,11 @@ export const ChatWidget: React.FC<ChatWidgetProps> = ({
                 {hasAgentJoined ? (
                   <UserCheck className="w-4 h-4 text-[#E0B46A]" />
                 ) : (
-                  <Bot className="w-4 h-4 text-[#E0B46A]" />
+                  <img
+                    src={resolveAssetSrc(info.logo?.darkImageUrl || info.logo?.imageUrl || OFFICIAL_LOGO_URL)}
+                    alt={info.logo?.brandName || 'Rich-Mount'}
+                    className="w-6 h-6 object-contain"
+                  />
                 )}
               </div>
               <div className="min-w-0">

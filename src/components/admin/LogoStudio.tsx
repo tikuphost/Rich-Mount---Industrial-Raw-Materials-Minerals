@@ -11,7 +11,7 @@ import {
   Trash2
 } from 'lucide-react';
 import { LogoConfig } from '../../types';
-import { RichmountLogo } from '../RichmountLogo';
+import { RichmountLogo, OFFICIAL_LOGO_URL } from '../RichmountLogo';
 import { uploadMediaFile } from '../../services/api';
 import {
   optimizeImageForUpload,
@@ -26,8 +26,10 @@ interface LogoStudioProps {
 }
 
 const DEFAULT_LOGO: LogoConfig = {
-  sourceType: 'preset',
+  sourceType: 'upload',
   presetId: 'mountain',
+  imageUrl: OFFICIAL_LOGO_URL,
+  darkImageUrl: OFFICIAL_LOGO_URL,
   height: 48,
   brandName: 'RICH-MOUNT',
   brandSubline: 'METALLIC & ALLIED EXPORTERS',

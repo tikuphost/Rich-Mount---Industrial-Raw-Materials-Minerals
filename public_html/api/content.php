@@ -111,10 +111,12 @@ if ($method === 'GET' && empty($action)) {
             'businessHours'    => $rawSettings['business_hours'] ?? 'Monday to Saturday, 8:00 AM – 5:00 PM',
             'weeklyHoliday'    => $rawSettings['weekly_holiday'] ?? 'Sunday',
             'logo'             => [
-                'sourceType'   => $rawLogo['source_type'] ?? 'preset',
+                'sourceType'   => (!empty($rawLogo['source_type']) && !($rawLogo['source_type'] === 'preset' && empty($rawLogo['image_url'])))
+                    ? $rawLogo['source_type']
+                    : 'upload',
                 'presetId'     => $rawLogo['preset_id'] ?? 'mountain',
-                'imageUrl'     => $rawLogo['image_url'] ?? null,
-                'darkImageUrl' => $rawLogo['dark_image_url'] ?? null,
+                'imageUrl'     => !empty($rawLogo['image_url']) ? $rawLogo['image_url'] : '/assets/aistudio/Ornate_Golden_Baroque_Letter_R_6a88bb08.png',
+                'darkImageUrl' => !empty($rawLogo['dark_image_url']) ? $rawLogo['dark_image_url'] : (!empty($rawLogo['image_url']) ? $rawLogo['image_url'] : '/assets/aistudio/Ornate_Golden_Baroque_Letter_R_6a88bb08.png'),
                 'svgCode'      => $rawLogo['svg_code'] ?? null,
                 'height'       => (int)($rawLogo['height'] ?? 48),
                 'brandName'    => $rawLogo['brand_name'] ?? 'RICH-MOUNT',

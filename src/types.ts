@@ -273,6 +273,17 @@ export interface SiteSectionsConfig {
     subtitle: string;
     headOfficeImage: string;
     biomassFacilityImage: string;
+    keralaFacility?: {
+      isEnabled: boolean;
+      name: string;
+      badge: string;
+      unitTitle: string;
+      address: string;
+      state: string;
+      gpsLabel: string;
+      mapUrl: string;
+      image: string;
+    };
   };
   socialMedia: {
     isEnabled: boolean;
